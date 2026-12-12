@@ -1,0 +1,51 @@
+---
+import Site from '../components/Site.astro'
+const updates = [
+  {
+    date: '2026-12-12', label: '12 Dec 2026',
+    entries: [
+      {title:'Browser demo', href:'/demo/', notes:[
+        'Open Worlds in the console to delete a local save. Stop the server first if the world is running.',
+        'New worlds now honour the flat preset in server.properties. Existing worlds keep their original terrain type.',
+      ]},
+      {title:'Fabric compatibility', href:'/status/#fabric', notes:[
+        'Three unmodified Fabric server mods now run together on Glowberry. We tested join messages, teleport commands and harvesting on Java Edition 26.4.',
+      ]},
+    ],
+  },
+  {
+    date:'2026-12-11', label:'11 Dec 2026',
+    entries:[
+      {title:'Rust mods', href:'/extensions/', notes:[
+        'You can compile Rust mods straight into Glowberry. Our first example, Timber, lets you fell a tree by sneaking and chopping one log with an axe.',
+      ]},
+    ],
+  },
+]
+---
+<Site title="Updates · Glowberry" description="Dated updates from the Glowberry server and browser demo.">
+  <div class="article updates">
+    <header><h1>Updates</h1></header>
+    {updates.map(day => (
+      <section>
+        <time datetime={day.date}>{day.label}</time>
+        <div>
+          {day.entries.map(entry => (
+            <article>
+              <h2><a href={entry.href}>{entry.title} →</a></h2>
+              {entry.notes.map(note => <p>{note}</p>)}
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</Site>
+<style>
+  .updates section{grid-template-columns:23% minmax(0,1fr)}
+  time{font:clamp(12px,1.15cqw,17px)/1.6 M;color:#aaaab2}
+  .updates section h2{font:600 clamp(18px,1.65cqw,26px) I;letter-spacing:-.035em;color:var(--a)}
+  .updates a:hover{color:white}
+  .updates section p{margin-top:.65em}
+  article+article{margin-top:2.2em}
+</style>

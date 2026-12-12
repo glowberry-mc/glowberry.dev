@@ -1,0 +1,35 @@
+---
+import ArticleLinks from '../components/ArticleLinks.astro'
+import Site from '../components/Site.astro'
+---
+<Site title="Get started · Glowberry" description="Build and run a Glowberry server for Minecraft Java Edition 26.4.">
+  <div class="article">
+    <header>
+      <h1>Get started</h1>
+      <p><a href="https://github.com/Glowberry-MC/glowberry">Source code ↗</a> &nbsp; <a href="https://aka.ms/MinecraftEULA">Minecraft EULA ↗</a></p>
+    </header>
+    <div class="meta"><span>Java Edition 26.4</span><span>Early development</span>
+    </div>
+    <section>
+      <h2>Build Glowberry</h2>
+      <div>
+        <p>With the pinned Rust toolchain and Java 25 installed, run these commands from the repository root.</p>
+        <pre><code>{'cargo xtask datagen\ncargo build --release -p glowberry-server'}</code></pre>
+      </div>
+    </section>
+    <section>
+      <h2>Start the server</h2>
+      <div>
+        <p>Read the Minecraft EULA first. If you agree, this command accepts it and starts Glowberry in the current directory.</p>
+        <pre><code>GLOWBERRY_EULA=true ./target/release/glowberry</code></pre>
+      </div>
+    </section>
+    <section>
+      <h2>Join your world</h2>
+      <div>
+        <p>Add your account to <code>whitelist.json</code> before joining. Once the server is ready, open Minecraft Java Edition 26.4. Choose Multiplayer, then Direct Connection and enter localhost.</p>
+      </div>
+    </section>
+    <ArticleLinks/>
+  </div>
+</Site>

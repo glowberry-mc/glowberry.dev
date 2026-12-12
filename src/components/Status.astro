@@ -1,0 +1,22 @@
+---
+import Site from './Site.astro'
+const gaps = Astro.url.pathname.startsWith('/status/gaps')
+const title = gaps ? 'What’s missing' : 'What works'
+---
+<Site title={title + ' · Glowberry'} description="Feature support and known limitations in Glowberry for Minecraft Java Edition 26.4.">
+  <div class="article status">
+    <header><h1>{title}</h1></header>
+    <div class="meta">
+      <a href="/status/" aria-current={!gaps ? 'page' : undefined}>What works</a>
+      <a href="/status/gaps/" aria-current={gaps ? 'page' : undefined}>Known gaps</a>
+      <span>Java Edition 26.4</span>
+    </div>
+    <slot/>
+  </div>
+</Site>
+<style>
+  .status .meta{justify-content:start;gap:1.5em;flex-wrap:wrap}
+  .meta span{margin-left:auto}
+  [aria-current]{color:var(--a)}
+  @media(max-width:430px){.status .meta{gap:10px;font-size:10px}}
+</style>

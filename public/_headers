@@ -1,0 +1,8 @@
+/demo
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+/demo/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+/demo-assets/*
+  Cross-Origin-Embedder-Policy: require-corp

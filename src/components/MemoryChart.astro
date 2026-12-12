@@ -1,0 +1,12 @@
+---
+interface Props { idle?: boolean }
+const {idle = false} = Astro.props
+const [glowberry, vanilla] = idle ? [6, 651] : [12, 880]
+---
+<div class="chart">
+  <div class="chartrow"><strong>Glowberry</strong><em>{glowberry} MiB</em></div>
+  <div class="bar"><i style={{width: glowberry / vanilla * 100 + '%'}}></i></div>
+  <div class="chartrow"><strong>Vanilla</strong><em>{vanilla} MiB</em></div>
+  <div class="bar grey"></div>
+  <slot/>
+</div>

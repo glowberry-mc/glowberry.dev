@@ -1,0 +1,22 @@
+<nav aria-label="Main">
+  <a class="brand" href="/"><img src="/demo/glowberry.svg" alt=""/>Glowberry</a>
+  <a href="/performance/" aria-current={Astro.url.pathname === "/performance/" ? "page" : undefined}>Performance</a>
+  <a href="/status/" aria-current={Astro.url.pathname.startsWith('/status/') ? 'page' : undefined}>What works</a>
+  <a href="/updates/" aria-current={Astro.url.pathname === '/updates/' ? 'page' : undefined}>Updates</a>
+  <a href="/demo/" aria-current={Astro.url.pathname === '/demo/' ? 'page' : undefined}>Demo</a>
+  <a href="https://docs.glowberry.dev">Docs</a>
+  <a href="https://github.com/Glowberry-MC/glowberry">GitHub ↗</a>
+</nav>
+<style>
+  @media(max-width:650px){
+    nav[aria-label="Main"]{gap:2.4vw;font-size:12px}
+  }
+  @media(max-width:520px){
+    nav[aria-label="Main"]{gap:2.4vw;font-size:12px}
+    nav[aria-label="Main"] .brand{font-size:0}
+    nav[aria-label="Main"] .brand img{width:28px}
+  }
+  @media(max-width:365px){
+    nav[aria-label="Main"]{gap:2vw;font-size:11px}
+  }
+</style>

@@ -1,0 +1,136 @@
+---
+import '../demo/console.css'
+
+import Nav from '../components/Nav.astro'
+const paths = {
+  save: 'M4 4H16L20 8V20H4ZM8 4V10H15V4M8 20V14H16V20',
+  reset: 'M4 5V11H10M4 11A8 8 0 1 1 6 18',
+  stop: 'M5 5H19V19H5Z',
+  terminal: 'M4 6L10 12L4 18M12 18H21',
+  pause: 'M8 5V19M16 5V19',
+  trash: 'M4 6H20M9 6V3H15V6M6 6L7 20H17L18 6M10 10V16M14 10V16',
+  cube: 'M12 2L21 7V17L12 22L3 17V7ZM3 7L12 12L21 7M12 12V22',
+  expand: 'M4 10V4H10M14 4H20V10M20 14V20H14M10 20H4V14',
+  enter: 'M20 6V15H4M9 10L4 15L9 20',
+}
+---
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="icon" href="/demo/glowberry.svg" />
+  <title>Glowberry · Server console</title>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    {Object.entries(paths).map(([id,d]) => <symbol id={id} viewBox="0 0 24 24"><path d={d}/></symbol>)}
+  </svg>
+  <main>
+    <Nav/>
+    <header>
+      <div>
+        <h1>Server console</h1>
+        <div class="meta"><span id="status" role="status">Offline</span> Java Edition 26.4 <span id="seed"></span></div>
+      </div>
+      <div class="controls" hidden>
+        <button id="download" disabled title="Download the rendered terrain as a PNG"><svg><use href="#save"/></svg>Save map</button>
+        <button id="restart"><svg><use href="#reset"/></svg>Restart</button>
+        <button id="halt"><svg><use href="#stop"/></svg>Stop</button>
+      </div>
+    </header>
+    <section class="layout">
+      <div class="stats">
+        <dl title="Live Rust allocations. Peak usage is approximate during parallel generation."><dt>Rust heap</dt><dd><span id="memory">N/A</span><small id="peak"></small></dd></dl>
+        <dl><dt>Chunks</dt><dd><span id="chunks">0</span><small id="chunk-rate" title="Average new chunks per second this run"></small></dd></dl>
+        <dl title="Generation time during startup, then actual ticks per second"><dt id="rate-label">Tick rate</dt><dd id="elapsed">N/A</dd></dl>
+        <div class="graph">
+          <div><span id="chart-label">Time per tick</span><i id="average"></i></div>
+          <svg viewBox="0 0 448 80" preserveAspectRatio="none" aria-hidden="true">
+            <defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="#ffaa44" stop-opacity=".33"/><stop offset="1" stop-color="#ffaa44" stop-opacity=".02"/></linearGradient></defs>
+            <path id="area" fill="url(#fill)"/>
+            <path id="line" fill="none" stroke="#ffb961" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
+          </svg>
+        </div>
+      </div>
+      <form id="gate">
+        <div>
+          <p>23.8 MB from Mojang on first run. Worlds save in this browser.</p>
+        </div>
+        <label><input type="checkbox" autocomplete="off" required id="consent"/> I accept the <a href="https://aka.ms/MinecraftEULA" target="_blank" rel="noopener">Minecraft EULA ↗</a></label>
+        <button class="start">Start demo →</button>
+      </form>
+      <div class="map">
+        <div class="row">
+          <div class="label"><svg><use href="#cube"/></svg>Overworld</div>
+          <div class="tools">
+            <button id="surface" hidden>Surface</button>
+            <button id="caves" hidden>Caves</button>
+            <button id="home" title="Reset view" aria-label="Reset view" hidden><svg><use href="#reset"/></svg></button>
+            <button id="expand-map" title="Expand map" aria-label="Expand map" aria-pressed="false"><svg><use href="#expand"/></svg></button>
+          </div>
+        </div>
+        <div class="pic">
+          <svg id="grid" aria-hidden="true">
+            <g>
+              <path fill="none" stroke="#737681" stroke-opacity=".68" vector-effect="non-scaling-stroke"/>
+              <rect x="-.5" y="-.5" width="1" height="1" fill="#392917" stroke="#ffb961" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+            </g>
+          </svg>
+          <div id="mob" hidden><strong></strong><i></i><small></small></div>
+          <canvas hidden aria-label="Overworld terrain. Drag to orbit, scroll to zoom, right-drag to pan."></canvas>
+        </div>
+        <div class="coord">
+          <span id="population">Chunk <i>0, 0</i></span>
+          <div id="slice" hidden>
+            <button id="lower" aria-label="One block lower">−</button>
+            <label>Y <input id="depth" type="number" min="-64" max="319" value="24" aria-label="Cave Y coordinate" /></label>
+            <button id="higher" aria-label="One block higher">+</button>
+          </div>
+          <span id="size">240 × 240 blocks</span>
+        </div>
+      </div>
+      <section class="term">
+        <div class="row">
+          <div class="tabs" role="tablist" aria-label="Server">
+            <button class="label" id="console-tab" role="tab" aria-selected="true" aria-controls="console-panel"><i><svg><use href="#terminal"/></svg></i> Console</button>
+            <button id="file-tab" role="tab" aria-selected="false" aria-controls="file-panel" tabindex="-1">server.properties</button>
+            <button id="worlds-tab" role="tab" aria-selected="false" aria-controls="worlds-panel" tabindex="-1">Worlds</button>
+          </div>
+          <div class="tools">
+            <button id="freeze" title="Pause scroll" aria-label="Pause scroll" aria-pressed="false"><svg><use href="#pause"/></svg></button>
+            <button id="clear" title="Clear log" aria-label="Clear log"><svg><use href="#trash"/></svg></button>
+          </div>
+        </div>
+        <div role="tabpanel" id="console-panel" aria-labelledby="console-tab">
+          <div class="log" role="log" aria-label="Console output" tabindex="0"></div>
+          <form id="command">
+            <label for="input">›</label>
+            <input id="input" aria-label="Console command" placeholder="Command or help" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="32767"/>
+            <button aria-label="Run command"><svg><use href="#enter"/></svg></button>
+          </form>
+        </div>
+        <div role="tabpanel" id="worlds-panel" aria-labelledby="worlds-tab" hidden>
+          <div id="world-message" role="status"></div>
+          <div id="world-list"></div>
+        </div>
+        <div role="tabpanel" id="file-panel" aria-labelledby="file-tab" hidden>
+          <div class="editor">
+            <pre aria-hidden="true"></pre>
+            <textarea aria-label="Edit server.properties" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" disabled></textarea>
+          </div>
+          <div class="file-actions">
+            <span role="status">Loading file…</span>
+            <button id="discard" disabled>Discard</button>
+            <button id="save-file" disabled>Save file</button>
+          </div>
+        </div>
+      </section>
+    </section>
+    <footer><span>Glowberry &nbsp; / &nbsp; WebAssembly</span><span>Protocol 778</span></footer>
+  </main>
+  <script>
+    import '../demo/console'
+  </script>
+</body>
+</html>

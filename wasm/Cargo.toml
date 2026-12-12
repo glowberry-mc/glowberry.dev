@@ -1,0 +1,21 @@
+[package]
+name = "glowberry-web"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+exclude = ["stage"]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+glowberry-terrain = { path = "stage/crates/glowberry-terrain" }
+glowberry-data = { path = "stage/crates/glowberry-data" }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+glowberry-bake = { path = "stage/crates/glowberry-bake", features = ["dev-data"] }
+
+[profile.release]
+strip = true

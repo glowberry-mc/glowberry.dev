@@ -1,0 +1,36 @@
+diff --git a/crates/glowberry-terrain/src/lib.rs b/crates/glowberry-terrain/src/lib.rs
+--- a/crates/glowberry-terrain/src/lib.rs
++++ b/crates/glowberry-terrain/src/lib.rs
+@@ -2,7 +2,18 @@
+ //! Parts of the generator are being rewritten.
+ 
+ mod aquifer;
++#[cfg(not(target_arch = "wasm32"))]
+ mod bake;
++#[cfg(target_arch = "wasm32")]
++mod bake {
++    pub static WORLDGEN: std::sync::OnceLock<String> = std::sync::OnceLock::new();
++    pub(crate) fn worldgen_json() -> &'static str {
++        WORLDGEN.get().expect("worldgen definitions supplied by host")
++    }
++}
++#[cfg(target_arch = "wasm32")]
++pub use bake::WORLDGEN;
++
+ mod biome;
+ mod blended;
+ pub mod climate;
+@@ -20,7 +31,13 @@
+ #[cfg(test)]
+ mod test_util;
+ 
++#[cfg(not(target_arch = "wasm32"))]
+ pub use bake::IMAGE;
++#[cfg(not(target_arch = "wasm32"))]
++pub fn reference_worldgen_json() -> &'static str {
++    bake::worldgen_json()
++}
++
+ pub use biome::{zoom_section, zoom_seed};
+ pub use data::noise_params;
+ pub use generator::{BlockBiomes, Carving, Chunk, Estimate, Generator, Scratch, Section};

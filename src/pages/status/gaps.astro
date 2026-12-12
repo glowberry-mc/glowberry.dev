@@ -1,0 +1,73 @@
+---
+import Status from '../../components/Status.astro'
+---
+<Status>
+  <section>
+    <h2>World saves</h2>
+    <div>
+      <p>Older worlds and chunks waiting for biome regeneration after a vanilla upgrade cannot load yet. Those chunks appear empty and Glowberry leaves them untouched.</p>
+      <p class="warning">Test on a copy. New chunks keep the features they were generated with, even after an update.</p>
+    </div>
+  </section>
+  <section>
+    <h2>World generation</h2>
+    <div>
+      <p>Decorated Overworld chunks and structures still differ from vanilla in some block states, even when chunks generate in the same order.</p>
+      <p>New flat worlds use the classic preset. Custom layers in <code>generator-settings</code> are unsupported.</p>
+    </div>
+  </section>
+  <section>
+    <h2>Nether</h2>
+    <p>Only players can travel through portals. Lava flows at Overworld speed and water stays in place instead of evaporating.</p>
+  </section>
+  <section>
+    <h2>The End</h2>
+    <div>
+      <p>The End is off by default. With it enabled, you arrive on an obsidian platform in the void. Terrain, structures, the dragon fight and a naturally generated exit portal are missing.</p>
+      <p class="warning">Saved void chunks will stay empty when terrain generation arrives.</p>
+    </div>
+  </section>
+  <section>
+    <h2>Survival and mobs</h2>
+    <div>
+      <p>Villages lack iron golems, zombie villagers, raids and wandering traders. Structure mobs such as witches, cats and drowned stay in the save without joining the simulation.</p>
+      <p>Riding striders, strider jockeys and spider jockeys still need passenger support. Buckets of aquatic mobs place water without releasing the mob.</p>
+      <p>Unsupported entities and their passengers stay in the world files for vanilla to load.</p>
+    </div>
+  </section>
+  <section>
+    <h2>Redstone</h2>
+    <div>
+      <p class="warning">A piston that breaks a shulker box loses its contents.</p>
+      <p>Pistons cannot push entities yet. Detector rails are missing. Daylight detectors can drift by a few ticks as rain or thunder fades in or out.</p>
+      <p>Hoppers and droppers cannot transfer items to or from brewing stands, composters, crafters, decorated pots, chiseled bookshelves, jukeboxes, shelves or minecarts.</p>
+    </div>
+  </section>
+  <section id="fabric">
+    <h2>Fabric mods</h2>
+    <div>
+      <p>We’re working on support for mods that add blocks or items. Mods such as Farmer’s Delight and Carpet cannot run yet. Resource reloading and arbitrary Java reflection are unsupported.</p>
+      <p>Glowberry stops at startup if a mod needs an unsupported API. Only install trusted mods. Compatibility checks do not sandbox their code.</p>
+      <p>We’ve tested the compatibility layer on Linux x86_64 with vanilla protocol bots. Testing with a modded Fabric client is still outstanding.</p>
+      <p><a href="/status/#fabric">See the tested mods →</a></p>
+    </div>
+  </section>
+  <section>
+    <h2>Data packs and plugins</h2>
+    <div>
+      <p>Data packs cannot add blocks, items or entities. Changes to world generation, dimensions, vanilla structure templates and certain tags or filters can prevent startup. Pack changes need a restart.</p>
+      <p>The Rust mod API currently exposes a block break hook. WebAssembly plugins handle chat and registered commands. Wider gameplay hooks are still in development.</p>
+    </div>
+  </section>
+  <section>
+    <h2>Browser demo</h2>
+    <div>
+      <p>The demo runs one local player in the Overworld. Multiplayer, dimension travel and plugin loading are unavailable. The map centres on chunk 0, 0, which can differ from world spawn.</p>
+      <p><a href="https://github.com/Glowberry-MC/glowberry/blob/main/docs/features.md">Read the server feature notes ↗</a></p>
+    </div>
+  </section>
+</Status>
+<style>
+  .warning{color:var(--a)}
+  code{overflow-wrap:anywhere}
+</style>

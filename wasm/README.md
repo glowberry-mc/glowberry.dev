@@ -1,0 +1,32 @@
+# Browser terrain generator
+
+Build from the website root.
+
+```sh
+./wasm/build.sh
+```
+
+The build needs Bash, Git, tar, patch, Node.js and Rust 1.100.1 with the `wasm32-unknown-unknown` target. Install the compiler and target with rustup.
+
+```sh
+rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unknown
+```
+
+By default the script reads the adjacent `../patina` checkout. Set `GLOWBERRY_CHECKOUT` to an absolute path for a different checkout. It must contain commit `b0c7c9d82db24097bf0453947868ac039a0382d9` and the vanilla Minecraft 26.4 reports produced by `cargo xtask datagen` at that revision. Set `GLOWBERRY_DATA_DIR` to use an existing generated directory elsewhere.
+
+The script extracts three crates from the pinned Git object into the ignored `wasm/stage/` directory and applies the website's terrain patch there. On WASM the patch supplies the terrain JSON from memory. On native it exposes the baked JSON for the check. Both targets use the same terrain implementation and the website's Cargo lockfile. The generated JSON and build products stay in ignored directories. After the Node.js check passes, the script writes `public/demo/world.wasm`.
+
+## Worker ABI
+
+The module exports its own `memory` and takes no imports.
+
+1. Call `alloc(byteLength)` and copy the UTF-8 worldgen JSON into memory at the returned pointer. The input buffer lasts until the next `alloc` or `init`.
+2. Call `init(ptr, byteLength, seedLo, seedHi)` with the low and high 32 bits of the signed 64-bit seed. The first call sets the worldgen definitions for the instance. Repeating the pair of calls rebuilds the generator with a new seed.
+3. Call `generate(chunkX, chunkZ)` with signed chunk coordinates. Read `24 * 4096` little-endian block state IDs as a `Uint16Array` at the returned pointer. Index with `((y + 64) * 16 + z) * 16 + x` for local x and z from 0 to 15 and absolute y from -64 to 319. The next chunk reuses the buffer.
+4. Call `block_name(state)` for the pointer to a namespaced UTF-8 block name, then `name_len()` for its byte length.
+
+Create views from the current `memory.buffer` after each call that can allocate. The output covers overworld terrain through the surface pass. Decoration, structures and carvers are separate server generation stages.
+
+## Native comparison
+
+The build runs `examples/reference.rs` on the host. It bakes the terrain JSON from the local data and hashes each chunk through Glowberry's native coordinate accessor. Then `check.mjs` loads the compiled WASM, passes it the JSON and hashes every returned block in wire order. Cases cover two coordinates, a seed change on the same instance and a negative 64-bit seed with the same low bits as seed 42. The check also looks up a generated block's name through the ABI.

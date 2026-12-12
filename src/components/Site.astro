@@ -1,0 +1,34 @@
+---
+import Nav from './Nav.astro'
+import '../site/site.css'
+interface Props { title: string; description: string }
+const {title, description} = Astro.props
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>{title}</title>
+    <meta name="description" content={description}/>
+    <link rel="icon" href="/demo/glowberry.svg"/>
+    <link rel="preload" href="/demo/inter-600.woff2" as="font" type="font/woff2" crossorigin/>
+  </head>
+  <body>
+    <div class="wrap">
+      <Nav/>
+      <main><slot/></main>
+      <footer>
+        <a class="brand" href="/"><img src="/demo/glowberry.svg" alt=""/>Glowberry</a>
+        <a href="/performance/">Performance</a>
+        <a href="/parity/">Vanilla parity</a>
+        <a href="/updates/">Updates</a>
+        <a href="/extensions/">Extensions</a>
+        <a href="/#crates">Rust crates</a>
+        <a href="/demo/">Server console</a>
+        <a href="https://docs.glowberry.dev">Docs</a>
+        <a href="https://github.com/Glowberry-MC/glowberry">GitHub ↗</a>
+      </footer>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,885 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -29,7 +29,7 @@
+ serde = { version = "1", features = ["derive"] }
+ serde_json = "1"
+ thiserror = "2"
+-tokio = { version = "1", features = ["rt-multi-thread", "net", "io-util", "macros", "sync", "time"] }
++tokio = { version = "1", features = ["sync"] }
+ tracing = "0.1"
+ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+ uuid = { version = "1", features = ["v3", "v4"] }
+@@ -44,3 +44,6 @@
+ 
+ [profile.release]
+ debug = "line-tables-only"
++
++[profile.release.package.glowberry-server]
++strip = "symbols"
+--- a/crates/glowberry-anvil/src/region.rs
++++ b/crates/glowberry-anvil/src/region.rs
+@@ -14,7 +14,6 @@
+ use std::{
+     fs::{self, File, OpenOptions},
+     io::{ErrorKind, Write},
+-    os::unix::fs::FileExt,
+     path::{Path, PathBuf},
+     time::{SystemTime, UNIX_EPOCH},
+ };
+@@ -384,3 +383,14 @@
+         Ok(self.open.last_mut().map(|(_, region)| region))
+     }
+ }
++
++// The embedded host has no region files. Never silently drop a disk access.
++trait FileExt {
++    fn read_at(&self, _: &mut [u8], _: u64) -> std::io::Result<usize> {
++        Err(std::io::ErrorKind::Unsupported.into())
++    }
++    fn write_all_at(&self, _: &[u8], _: u64) -> std::io::Result<()> {
++        Err(std::io::ErrorKind::Unsupported.into())
++    }
++}
++impl FileExt for std::fs::File {}
+--- a/crates/glowberry-bake/src/image.rs
++++ b/crates/glowberry-bake/src/image.rs
+@@ -346,6 +346,19 @@
+         RootCheck::new(&self.header, xxh3_64(bytes))
+     }
+ 
++    pub(crate) fn from_bytes(bytes: &[u8], key: &[u8; 16]) -> Result<Self, String> {
++        let header = Self::check(bytes, key)?;
++        let mut words = vec![0u64; bytes.len().div_ceil(8)];
++        bytemuck::cast_slice_mut::<u64, u8>(&mut words)[..bytes.len()].copy_from_slice(bytes);
++        Ok(Self {
++            words,
++            base: 0,
++            len: bytes.len(),
++            header,
++            deferred: None,
++        })
++    }
++
+     fn check(bytes: &[u8], key: &[u8; 16]) -> Result<Header, String> {
+         let header: Header = bytes
+             .get(..HEADER_LEN)
+@@ -479,18 +492,10 @@
+     /// An image held in memory, checked against its own key and kept. For
+     /// tests.
+     pub fn from_bytes(bytes: &[u8]) -> &'static Self {
+-        let mut words = vec![0u64; bytes.len().div_ceil(8)];
+-        bytemuck::cast_slice_mut::<u64, u8>(&mut words)[..bytes.len()].copy_from_slice(bytes);
+         let key = bytemuck::pod_read_unaligned::<Header>(&bytes[..HEADER_LEN]).key;
+-        let header = Checked::check(bytes, &key).unwrap_or_else(|e| panic!("an image: {e}"));
+-        Checked {
+-            words,
+-            base: 0,
+-            len: bytes.len(),
+-            header,
+-            deferred: None,
+-        }
+-        .keep()
++        Checked::from_bytes(bytes, &key)
++            .unwrap_or_else(|e| panic!("an image: {e}"))
++            .keep()
+     }
+ 
+     /// Pairs a record with the image containing the spans it names.
+--- a/crates/glowberry-bake/src/lib.rs
++++ b/crates/glowberry-bake/src/lib.rs
+@@ -11,7 +11,7 @@
+ //! - [`Writer`] lays records out and [`Image`] reads them back through
+ //!   [`Span`]s, checked against the image's bounds, so a damaged image can
+ //!   panic or read wrong data but never cause undefined behaviour.
+-//! - [`Source`] is where a baker reads files: a directory or a jar. An
++//! - [`Source`] is where a baker reads files: a directory, a jar or files in memory. An
+ //!   image records its inputs so changes in a directory trigger a rebake.
+ //! - [`build`] is for build scripts: it hashes the files that decide an
+ //!   image's layout into the crate's fingerprint.
+@@ -28,7 +28,9 @@
+ pub use source::{
+     DirSource, JarSource, LayeredSource, Resource, Source, merge_tags, resource_path,
+ };
+-pub use store::{Bake, Content, Spec, build_key, check, check_pinned, fingerprint, fold};
++pub use store::{
++    Bake, Content, Spec, build_key, check, check_pinned, fingerprint, fold, bake_memory, open_memory,
++};
+ pub use writer::Writer;
+ 
+ /// Why content couldn't be read, baked or opened. The message is meant for
+--- a/crates/glowberry-bake/src/source.rs
++++ b/crates/glowberry-bake/src/source.rs
+@@ -84,6 +84,55 @@
+         }
+         out.sort_unstable_by(|a, b| a.id.cmp(&b.id));
+         Ok(out)
++    }
++}
++
++/// An immutable snapshot supplied by an embedder. Its identity names the
++/// in-process source. The browser separately verifies the jar digest.
++pub(crate) struct MemorySource(pub HashMap<String, Vec<u8>>);
++
++impl Source for MemorySource {
++    fn id(&self) -> [u8; 20] {
++        *b"glowberry-memory-src"
++    }
++
++    fn describe(&self) -> String {
++        "embedded content".into()
++    }
++
++    fn read(&self, path: &str) -> io::Result<Vec<u8>> {
++        self.0
++            .get(path)
++            .cloned()
++            .ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))
++    }
++
++    fn list(&self, dir: &str) -> io::Result<Vec<String>> {
++        let prefix = format!("{dir}/");
++        let mut paths: Vec<_> = self
++            .0
++            .keys()
++            .filter_map(|path| path.strip_prefix(&prefix))
++            .map(str::to_owned)
++            .collect();
++        if paths.is_empty() {
++            return Err(io::ErrorKind::NotFound.into());
++        }
++        paths.sort_unstable();
++        Ok(paths)
++    }
++
++    fn namespaces(&self) -> io::Result<Vec<String>> {
++        let names: BTreeSet<_> = self
++            .0
++            .keys()
++            .filter_map(|path| {
++                path.strip_prefix("data/")?
++                    .split_once('/')
++                    .map(|(name, _)| name)
++            })
++            .collect();
++        Ok(names.into_iter().map(str::to_owned).collect())
+     }
+ }
+ 
+--- a/crates/glowberry-bake/src/store.rs
++++ b/crates/glowberry-bake/src/store.rs
+@@ -2,6 +2,7 @@
+ //! when the wanted image isn't there.
+ 
+ use std::{
++    collections::HashMap,
+     fs,
+     io::{self, Write as _},
+     panic::{AssertUnwindSafe, catch_unwind},
+@@ -20,7 +21,7 @@
+ use crate::{
+     Error, Section, SectionData, Source, View, Writer,
+     image::{Checked, Image, OpenError, RootCheck},
+-    source::{Recorder, replay},
++    source::{MemorySource, Recorder, replay},
+ };
+ 
+ /// What a baker writes into an image.
+@@ -108,6 +109,52 @@
+     z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+     z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+     z ^ (z >> 31)
++}
++
++/// Append length-prefixed images to the embedder's cache.
++pub fn bake_memory(specs: &[Spec], files: HashMap<String, Vec<u8>>, out: &mut Vec<u8>) -> Result<(), Error> {
++    let source = MemorySource(files);
++    for spec in specs {
++        let key = key(spec.name, source.id(), spec.fingerprint);
++        let mut writer = Writer::new();
++        run_baker(spec.bake, spec.name, &source, &mut writer)?;
++        let bytes = writer.finish(key, source.id(), &[], [0; 16])?;
++        out.extend_from_slice(&(bytes.len() as u32).to_le_bytes());
++        out.extend_from_slice(&bytes);
++    }
++    Ok(())
++}
++
++/// Validate every image against this build before installing any of them.
++pub fn open_memory(specs: &[Spec], mut bytes: &[u8]) -> Result<(), Error> {
++    let source = MemorySource(HashMap::new());
++    let mut images = images();
++    let mut checked = Vec::with_capacity(specs.len());
++    for spec in specs {
++        if images.iter().any(|(name, _)| *name == spec.name)
++            || checked.iter().any(|(name, _)| *name == spec.name)
++        {
++            return Err(Error::new(format!("{} content is already open", spec.name)));
++        }
++        let key = key(spec.name, source.id(), spec.fingerprint);
++        let invalid = || Error::new(format!("truncated {} image", spec.name));
++        let (size, rest) = bytes.split_first_chunk::<4>().ok_or_else(invalid)?;
++        let (data, tail) = rest.split_at_checked(u32::from_le_bytes(*size) as usize).ok_or_else(invalid)?;
++        bytes = tail;
++        let image = Checked::from_bytes(data, &key)
++            .map_err(|e| Error::new(format!("opening {} content: {e}", spec.name)))?;
++        checked.push((spec.name, image));
++    }
++    if !bytes.is_empty() {
++        return Err(Error::new("unexpected trailing image data"));
++    }
++    // Only give the images their permanent lifetime once every baker succeeds.
++    images.extend(
++        checked
++            .into_iter()
++            .map(|(name, image)| (name, Opened::Kept(image.keep()))),
++    );
++    Ok(())
+ }
+ 
+ /// Checks every image for a mutable source. Replays the recorded reads so
+@@ -389,6 +436,18 @@
+     format!("{name}-{hex}.bin")
+ }
+ 
++fn run_baker(
++    bake: Bake,
++    name: &str,
++    source: &dyn Source,
++    writer: &mut Writer,
++) -> Result<(), Error> {
++    // A baker meeting data it doesn't expect can panic. Report it on
++    // platforms that support unwinding.
++    catch_unwind(AssertUnwindSafe(|| bake(source, writer)))
++        .map_err(|_| Error::new(format!("baking {name} content panicked")))?
++}
++
+ /// Bakes the image, publishes it at `path` and returns the file written,
+ /// open for reading whatever is renamed over `path` since.
+ fn bake_into(
+@@ -401,10 +460,7 @@
+     let started = Instant::now();
+     let mut writer = Writer::new();
+     let recorder = Recorder::new(source);
+-    // A baker meeting data it doesn't expect panics, as the build scripts
+-    // did. Turn that into an error the server can report.
+-    catch_unwind(AssertUnwindSafe(|| bake(&recorder, &mut writer)))
+-        .map_err(|_| Error::new(format!("baking {name} content panicked")))??;
++    run_baker(bake, name, &recorder, &mut writer)?;
+     let (inputs, inputs_hash) = recorder.finish().map_err(|call| {
+         Error::new(format!(
+             "{} changed while the {name} content image was baked from it ({call} answered differently)",
+@@ -484,6 +540,37 @@
+ #[cfg(test)]
+ mod tests {
+     use super::*;
++
++    #[test]
++    fn memory_images_open_together_and_serve_deferred_sections() {
++        const SPEC: Spec = Spec {
++            name: "test-memory-sections",
++            fingerprint: 1,
++            bake: |source, writer| {
++                let resources = source.resources("example")?;
++                let bytes = source
++                    .read(&resources[0].path)
++                    .map_err(|e| Error::new(e.to_string()))?;
++                let section = writer.section(|out| out.slice(&bytes));
++                writer.begin_index();
++                writer.root(&section);
++                Ok(())
++            },
++        };
++        let files = || HashMap::from([("data/minecraft/example/a.json".into(), b"123".to_vec())]);
++        let mut cache = Vec::new();
++        bake_memory(&[SPEC], files(), &mut cache).unwrap();
++        assert!(open_memory(&[SPEC], &cache[..cache.len()-1]).is_err());
++        open_memory(&[SPEC], &cache).unwrap();
++        let content = Content::<Section<crate::Span<u8>>>::new(SPEC);
++        let data = content.section_data(|root| *root);
++        assert_eq!(data.slice(*data.root()), b"123");
++        let section = content.section(|root| *root);
++        assert_eq!(section.slice(*section), b"123");
++        let root = content.get();
++        let section = root.image().section(*root);
++        assert_eq!(section.slice(*section), b"123");
++    }
+ 
+     /// Two servers baking into one cache: neither may lose the other's
+     /// image, whether it has the same key or another.
+--- a/crates/glowberry-server/Cargo.toml
++++ b/crates/glowberry-server/Cargo.toml
+@@ -5,6 +5,9 @@
+ edition.workspace = true
+ license.workspace = true
+ publish.workspace = true
++
++[lib]
++crate-type = ["cdylib"]
+ 
+ [[bin]]
+ name = "glowberry"
+@@ -35,26 +38,19 @@
+ glowberry-structures.workspace = true
+ glowberry-terrain.workspace = true
+ regex-syntax = { version = "0.8", default-features = false, features = ["std"] }
+-ring = "=0.17.14"
+-rustix = { version = "1", features = ["fs", "process"] }
+ # ring rather than ureq's default aws-lc-rs: much smaller.
+-rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+ serde.workspace = true
+ serde_json.workspace = true
+ sha1_smol = "1"
+ sha2 = "0.11"
+ semver = "1"
+-signal-hook-registry = "1"
+-toml = "1.1"
+ zip = { version = "2", default-features = false }
+ smallvec = "1"
+ target-lexicon = { version = "0.13", optional = true }
+-tempfile = "3"
+ thiserror.workspace = true
+-tokio = { workspace = true, features = ["signal"] }
++tokio.workspace = true
+ tracing.workspace = true
+ tracing-subscriber.workspace = true
+-ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
+ uuid.workspace = true
+ wasmtime = { version = "=51.0.1", default-features = false, features = ["runtime", "std"], optional = true }
+ 
+--- a/crates/glowberry-server/src/admin.rs
++++ b/crates/glowberry-server/src/admin.rs
+@@ -657,3 +657,21 @@
+         );
+     }
+ }
++
++impl AdminLists {
++    pub(crate) fn embedded() -> Self {
++        Self {
++            dir: PathBuf::new(),
++            ops: vec![OpEntry {
++                uuid: crate::net::offline_uuid("Demo"),
++                name: "Demo".into(),
++                level: 4,
++                bypasses_player_limit: false,
++            }],
++            whitelist: vec![],
++            whitelist_enabled: false,
++            banned_players: vec![],
++            banned_ips: vec![],
++        }
++    }
++}
+--- a/crates/glowberry-server/src/config.rs
++++ b/crates/glowberry-server/src/config.rs
+@@ -9,7 +9,6 @@
+     io::{self, Write as _},
+     net::{Ipv4Addr, SocketAddr, ToSocketAddrs},
+     ops::Range,
+-    os::unix::fs::OpenOptionsExt,
+     path::{Path, PathBuf},
+ };
+ 
+@@ -143,6 +142,11 @@
+ 
+ impl Config {
++    pub(crate) fn embedded(text: &str) -> Result<Self, String> {
++        let mut file = Properties { entries: Properties::parse(text)?, ..Properties::default() };
++        Self::read(&mut file, |_| None)
++    }
++
+     pub fn load(write_defaults: bool) -> Result<Self, String> {
+         Self::load_at(Path::new(FILE), write_defaults, |key| env::var_os(key))
+     }
+ 
+@@ -430,7 +429,6 @@
+             .write(true)
+             .create(true)
+             .truncate(true)
+-            .mode(0o600)
+             .open(path)
+             .and_then(|mut file| file.write_all(self.original.as_bytes()))
+             .map_err(|e| format!("writing {}: {e}", path.display()))
+--- a/crates/glowberry-server/src/game.rs
++++ b/crates/glowberry-server/src/game.rs
+@@ -66,6 +66,8 @@
+ mod commands;
+ mod dimensions;
+ mod effects;
++mod embedded;
++mod inspect;
+ mod enchantment_effects;
+ mod entity_chunks;
+ mod explosion;
+@@ -189,7 +190,8 @@
+     }
+ }
+ 
+-struct Game {
++pub(crate) struct Game {
++    embedded_packets: Option<crate::net::OutboundReceiver>,
+     shared: Arc<Shared>,
+     /// The dimension the game thread is working in: see `dimensions.rs`.
+     /// The players, entities and block changes below are that dimension's.
+@@ -544,6 +546,7 @@
+         Self {
+             shared,
+             world,
++            embedded_packets: None,
+             players: Vec::new(),
+             views_changed: false,
+             after_break: Vec::new(),
+@@ -834,6 +837,14 @@
+             next_container_id: 0,
+         };
+ 
++        // The local player participates in simulation without a client handshake.
++        if self.embedded_packets.is_some() {
++            player.awaiting_teleport = None;
++            self.players.push(player);
++            self.shared.online.store(self.online(), Ordering::Relaxed);
++            return;
++        }
++
+         let config = &self.shared.config;
+         let game_rules = self.world.game_rules();
+         player.send(&play::Login {
+@@ -2193,7 +2204,7 @@
+         }
+         self.enter(Dimension::Overworld);
+         self.close_idle_dimensions();
+-        if self.ticks.is_multiple_of(20 * 60) {
++        if self.embedded_packets.is_none() && self.ticks.is_multiple_of(20 * 60) {
+             let (chunks, entities) = self.totals();
+             // The minute before this tick.
+             let times = self.tick_times.summary();
+@@ -2239,7 +2250,9 @@
+             self.tick_player_cauldron(i);
+             self.tick_player_brittle_ice(i);
+             self.tick_player_bubbles(i);
+-            self.tick_portal(i);
++            if self.embedded_packets.is_none() {
++                self.tick_portal(i);
++            }
+             self.pick_up_items(i);
+             self.pick_up_arrows(i);
+         }
+@@ -2314,6 +2327,10 @@
+     /// The end of a dimension's tick: chunk sending, keep-alives, unloading
+     /// and the next chunks of a save under way.
+     fn finish_dimension_tick(&mut self) {
++        // The browser owns a fixed set of resident chunks and has no socket.
++        if self.embedded_packets.is_some() {
++            return;
++        }
+         if std::mem::take(&mut self.views_changed) {
+             self.world
+                 .set_views(self.players.iter().map(|player| player.view).collect());
+--- a/crates/glowberry-server/src/net/queue.rs
++++ b/crates/glowberry-server/src/net/queue.rs
+@@ -153,7 +153,6 @@
+         self.0.outbound.lock().unwrap().pop()
+     }
+ 
+-    #[cfg(test)]
+     pub(crate) fn try_recv(&mut self) -> Result<Bytes, ()> {
+         self.pop().ok().flatten().ok_or(())
+     }
+--- a/crates/glowberry-server/src/world/io.rs
++++ b/crates/glowberry-server/src/world/io.rs
+@@ -280,10 +280,48 @@
+     requests: Sender<Request>,
+     loaded: Receiver<Loaded>,
+     copies: Copies,
+-    thread: JoinHandle<()>,
++    backend: Backend,
++}
++
++enum Backend {
++    Disk(JoinHandle<()>),
++    Embedded {
++        arrivals: Sender<Loaded>,
++        generation: Box<super::embedded::Generation>,
++    },
+ }
+ 
+ impl Io {
++    pub(super) fn embedded() -> Self {
++        let (arrivals, loaded) = channel();
++        Self {
++            requests: channel().0,
++            loaded,
++            copies: Copies::default(),
++            backend: Backend::Embedded {
++                arrivals,
++                generation: Box::default(),
++            },
++        }
++    }
++
++    pub(super) fn is_embedded(&self) -> bool {
++        matches!(self.backend, Backend::Embedded { .. })
++    }
++
++    pub(super) fn generation(&mut self) -> Option<&mut super::embedded::Generation> {
++        match &mut self.backend {
++            Backend::Embedded { generation, .. } => Some(generation),
++            Backend::Disk(_) => None,
++        }
++    }
++
++    pub(super) fn deliver(&self, item: Loaded) {
++        if let Backend::Embedded { arrivals, .. } = &self.backend {
++            let _ = arrivals.send(item);
++        }
++    }
++
+     /// Starts the IO thread, and with it `threads` worldgen threads if the
+     /// terrain needs them.
+     pub fn start(
+@@ -333,7 +371,7 @@
+             requests,
+             loaded,
+             copies,
+-            thread,
++            backend: Backend::Disk(thread),
+         }
+     }
+ 
+@@ -381,7 +419,7 @@
+             request,
+             Request::Generated(_) | Request::FindCaveSpider(..) | Request::Shutdown { .. }
+         ));
+-        if self.requests.send(request).is_err() {
++        if !self.is_embedded() && self.requests.send(request).is_err() {
+             error!("the chunk IO thread has stopped; a request was lost");
+         }
+     }
+@@ -390,7 +428,11 @@
+     /// returned channel hears from it, or closes, once that is on disk.
+     pub fn flush(&self) -> Receiver<()> {
+         let (done, flushed) = channel();
+-        self.send(Request::Flush(done));
++        if self.is_embedded() {
++            let _ = done.send(());
++        } else {
++            self.send(Request::Flush(done));
++        }
+         flushed
+     }
+ 
+@@ -401,11 +443,14 @@
+ 
+     /// Gives the IO thread the remaining replies to save and waits for it.
+     pub fn finish(self, time: i64) {
++        let Backend::Disk(thread) = self.backend else {
++            return;
++        };
+         let _ = self.requests.send(Request::Shutdown {
+             inbox: self.loaded,
+             time,
+         });
+-        if self.thread.join().is_err() {
++        if thread.join().is_err() {
+             error!("the chunk IO thread panicked; recent changes may not be saved");
+         }
+     }
+--- a/crates/glowberry-server/src/world/mod.rs
++++ b/crates/glowberry-server/src/world/mod.rs
+@@ -21,6 +21,8 @@
+ pub mod chunk;
+ mod chunks;
+ mod dimension;
++mod embedded;
++mod inspect;
+ pub(crate) mod entity_storage;
+ pub mod flat;
+ pub(crate) mod fluid;
+@@ -46,7 +47,7 @@
+ pub(crate) use storage::{block_entry, block_state};
+ mod view;
+ 
+-pub use dimension::{Dimension, enable_experimental_end};
++pub use dimension::Dimension;
+ pub use view::View;
+ 
+ use std::{
+@@ -188,7 +189,7 @@
+     /// player files, so a save and the read after it stay in order.
+     files: Sender<Request>,
+     /// Held for as long as the world is open.
+-    _lock: File,
++    _lock: Option<File>,
+ }
+ 
+ pub enum InventoryTick {
+@@ -385,14 +386,37 @@
+             thunder_level,
+             players_read: Vec::new(),
+             files: io.requests(),
+-            _lock: lock,
++            _lock: Some(lock),
+             level,
+             packs,
+         };
+-        Ok(Self {
++        let mut world = Self::empty(
++            dimension,
++            dir.to_owned(),
++            io,
++            mobs,
++            Arc::new(crate::block::Rules::vanilla()),
++            portals::Portals::read(dir, dimension),
++        );
++        world.time = state.level.time();
++        world.overworld = overworld;
++        world.staged = staged;
++        world.state = Some(Box::new(state));
++        Ok(world)
++    }
++
++    fn empty(
++        dimension: Dimension,
++        dir: PathBuf,
++        io: Io,
++        mobs: Arc<MobRegistry>,
++        block_rules: Arc<crate::block::Rules>,
++        portals: portals::Portals,
++    ) -> Self {
++        Self {
+             dimension,
+             height: dimension.height(),
+-            dir: dir.to_owned(),
++            dir,
+             chunks: Chunks::new(io.saves()),
+             inventory_tickers: Vec::new(),
+             ticking_inventories: false,
+@@ -411,10 +435,10 @@
+             surface_changes: Default::default(),
+             io,
+             mobs,
+-            block_rules: Arc::new(crate::block::Rules::vanilla()),
+-            overworld,
+-            staged,
+-            time: state.level.time(),
++            block_rules,
++            overworld: None,
++            staged: None,
++            time: 0,
+             next_tick_order: 0,
+             ticking: HashSet::new(),
+             tick_run: Default::default(),
+@@ -423,15 +447,27 @@
+             #[cfg(test)]
+             trace: None,
+             daylight_detectors: Vec::new(),
+-            portals: portals::Portals::read(dir, dimension),
++            portals,
+             entities_read: Vec::new(),
+-            state: Some(Box::new(state)),
+-        })
++            state: None,
++        }
+     }
+ 
+     /// Opens another dimension of this world, which starts its own IO and
+     /// worldgen threads. Call it on the dimension the game thread is in.
+     pub fn open_dimension(&self, dimension: Dimension) -> Self {
++        if self.io.is_embedded() {
++            let mut world = Self::empty(
++                dimension,
++                PathBuf::new(),
++                Io::embedded(),
++                self.mobs.clone(),
++                self.block_rules.clone(),
++                portals::Portals::default(),
++            );
++            world.time = self.time;
++            return world;
++        }
+         let state = self.state();
+         let terrain = match dimension {
+             Dimension::Overworld => unreachable!("the overworld opens with the world"),
+@@ -449,44 +485,17 @@
+             state.worldgen_threads,
+             self.mobs.clone(),
+         );
+-        Self {
++        let mut world = Self::empty(
+             dimension,
+-            height: dimension.height(),
+-            dir: self.dir.clone(),
+-            chunks: Chunks::new(io.saves()),
+-            inventory_tickers: Vec::new(),
+-            ticking_inventories: false,
+-            inventories_pending: false,
+-            spawner_tickers: Vec::new(),
+-            moving_blocks: Vec::new(),
+-            handling_tick: false,
+-            chest_viewers: HashMap::new(),
+-            container_changes: Vec::new(),
+-            rng: crate::rng::Rng::new(),
+-            light: Relighter::new(dimension.height()),
+-            loading: HashSet::new(),
+-            arrived: 0,
+-            block_revision: 0,
+-            path_changes: Default::default(),
+-            surface_changes: Default::default(),
++            self.dir.clone(),
+             io,
+-            mobs: self.mobs.clone(),
+-            block_rules: self.block_rules.clone(),
+-            overworld: None,
+-            staged,
+-            time: self.time,
+-            next_tick_order: 0,
+-            ticking: HashSet::new(),
+-            tick_run: Default::default(),
+-            block_events: Default::default(),
+-            torch_toggles: Vec::new(),
+-            #[cfg(test)]
+-            trace: None,
+-            daylight_detectors: Vec::new(),
+-            portals: portals::Portals::read(&self.dir, dimension),
+-            entities_read: Vec::new(),
+-            state: None,
+-        }
++            self.mobs.clone(),
++            self.block_rules.clone(),
++            portals::Portals::read(&self.dir, dimension),
++        );
++        world.staged = staged;
++        world.time = self.time;
++        world
+     }
+ 
+     /// Passes the level's shared state to the dimension the game thread
+@@ -737,6 +746,10 @@
+         self.time = time;
+         self.handling_tick = true;
+         self.inventories_pending = true;
++        self.install_arrivals();
++    }
++
++    fn install_arrivals(&mut self) {
+         let start = Instant::now();
+         loop {
+             let mut entity_chunks = smallvec::SmallVec::<[_; LIGHT_BATCH_SIZE]>::new();
+@@ -974,13 +987,24 @@
+     /// Asks for a player's file on the IO thread. It arrives through
+     /// `players_read` once a tick has passed.
+     pub fn load_player(&self, conn: u64, uuid: u128) {
+-        self.send_file_request(Request::LoadPlayer { conn, uuid });
++        if self.io.is_embedded() {
++            self.io.deliver(io::Loaded::Player(PlayerRead {
++                conn,
++                data: Ok(None),
++            }));
++        } else {
++            self.send_file_request(Request::LoadPlayer { conn, uuid });
++        }
+     }
+ 
+     /// The level's files and player files go through the overworld's IO
+     /// thread.
+     fn send_file_request(&self, request: Request) {
+-        if self.state().files.send(request).is_err() {
++        if self.io.is_embedded() {
++            embedded::save_file(request);
++            return;
++        }
++        if self.state().files.send(request).is_err() {
+             error!("the overworld's IO thread has stopped; a request was lost");
+         }
+     }
+@@ -1251,6 +1275,7 @@
+                 self.light.block_changed(pos.x, pos.y, pos.z);
+             }
+             self.block_revision = self.block_revision.wrapping_add(1);
++            crate::embedded::changed(at.x, at.z);
+             // Vanilla only notifies navigating mobs when the collision shape changes.
+             if self.path_changes.is_watching() && old.data().collision != state.data().collision {
+                 self.path_changes
+@@ -1563,7 +1583,7 @@
+     /// The chunk if it is loaded. If not, starts loading it.
+     pub fn chunk(&mut self, pos: ChunkPos) -> Option<&Chunk> {
+         if !self.chunks.contains_key(&pos) {
+-            if self.loading.insert(pos) {
++            if !self.io.is_embedded() && self.loading.insert(pos) {
+                 self.io.send(Request::Load(pos));
+             }
+             return None;
+@@ -1587,6 +1607,9 @@
+ 
+     /// Unloads every chunk `keep` says no one needs, saving those that changed.
+     pub fn unload_unless(&mut self, mut keep: impl FnMut(ChunkPos) -> bool) {
++        if self.io.is_embedded() {
++            return;
++        }
+         let unload: Vec<_> = self.chunks.keys().filter(|&p| !keep(p)).collect();
+         for pos in unload {
+             self.ticking.remove(&pos);
+@@ -1611,6 +1634,9 @@
+     /// copying every chunk at once would hold a second copy of the world
+     /// and stall the tick.
+     pub fn begin_save(&mut self) {
++        if self.io.is_embedded() {
++            return;
++        }
+         let chunks = self.chunks.begin_save(self.time);
+         self.save_portals();
+         info!(dimension = self.dimension.id(), chunks, "saving the world");
+@@ -1663,6 +1689,9 @@
+ 
+     /// Saves `level.dat` and the files beside it as they stand now.
+     pub fn save_level_files(&mut self) {
++        if self.io.is_embedded() {
++            return;
++        }
+         self.save_level();
+         let state = self.state();
+         self.save_file(LevelFile::GameRules(Box::new(state.game_rules.clone())));
+@@ -1686,6 +1715,9 @@
+ 
+     /// Saves everything and waits for it to reach the disk.
+     pub fn shutdown(mut self) {
++        if self.io.is_embedded() {
++            return;
++        }
+         let saved = self.chunks.unload_all(self.time);
+         self.save_portals();
+         // The dimension holding the level's state stops last, and saves it.
+--- a/crates/glowberry-server/src/game/entity_chunks.rs
++++ b/crates/glowberry-server/src/game/entity_chunks.rs
+@@ -14,7 +14,7 @@
+ 
+ #[derive(Default)]
+ pub(super) struct EntityChunkState {
+-    raw: Vec<(i32, Arc<[u8]>)>,
++    pub(super) raw: Vec<(i32, Arc<[u8]>)>,
+     pub(super) raw_counts: Option<Box<Counts>>,
+     extra: Option<Arc<Compound>>,
+     /// A previous save may still contain live entities that have since left.
+--- a/crates/glowberry-server/src/commands/mod.rs
++++ b/crates/glowberry-server/src/commands/mod.rs
+@@ -5,6 +5,7 @@
+ mod arguments;
+ mod effects;
+ mod feedback;
++mod names;
+ mod recipe;
+ mod summon;
+ mod vanilla;
+@@ -27,11 +28,11 @@
+ use super::{ConnId, Game, Player, play};
+ use crate::{Shared, world::Dimension};
+ 
+-pub(super) use vanilla::item_display_name;
+ #[cfg(feature = "plugins")]
+ pub(super) use vanilla::{teleport_location_response, valid_teleport_position};
+ 
+ use arguments::{BlockPredicate, Coordinates, Cursor, SELECTORS, Selector};
++use names::entity_display_name;
+ 
+ type NativeExecute = fn(&mut Game, usize, &Context<'_>) -> Result<(), CommandError>;
+ 

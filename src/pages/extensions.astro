@@ -1,0 +1,38 @@
+---
+import Site from '../components/Site.astro'
+import tree from '../site/art/tree.svg?raw'
+const repo = 'https://github.com/Glowberry-MC/glowberry'
+---
+<Site title="Extensions · Glowberry" description="Explore Timber and Random teleport, two official examples of Rust mods and WebAssembly plugins for Glowberry.">
+  <div class="guide">
+    <header><h1>Build on Glowberry.</h1></header>
+    <section id="mods">
+      <div>
+        <small>Rust mod</small>
+        <h2>Timber</h2>
+        <p>Sneak and break one log with an axe to fell the whole tree.</p>
+        <p>Timber hooks into block breaks. Like other trusted Rust mods, it compiles straight into the server.</p>
+        <a class="more" href={repo+'/tree/main/examples/mods/timber'}>Read the source ↗</a>
+      </div>
+      <figure><button aria-label="Fell the tree"><Fragment set:html={tree}/></button></figure>
+    </section>
+    <section>
+      <div><small>WASM plugin</small><h2>Random teleport</h2></div>
+      <div>
+        <p>Run <code>/rtp</code> to jump to random coordinates at Y 150. The plugin registers a command and moves the player through Glowberry’s WebAssembly API.</p>
+        <p>You can reload the plugin while the server runs.</p>
+        <a class="more" href={repo+'/tree/main/examples/rtp'}>Read the source ↗</a>
+      </div>
+    </section>
+    <div class="rail"><samp>Official examples</samp><a class="more" href={repo+'/blob/main/docs/extensibility.md'}>Write your own ↗</a></div>
+  </div>
+</Site>
+<style>
+  #mods{padding:1cqw 0 3cqw}
+  button,figure :global(svg){display:block;width:100%}
+  figure :global(svg){height:32cqw;min-height:230px}
+  figure :global(:is(.log,.leaf,.chip,.heart)){transform-box:fill-box;transform-origin:center}
+  figure :global(.felled :is(.log,.leaf,.chip,.heart)){opacity:0}
+  @media(max-width:750px){#mods{padding-top:26px}}
+</style>
+<script>import '../site/scenes'</script>

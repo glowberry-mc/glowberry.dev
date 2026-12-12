@@ -1,0 +1,72 @@
+#ram{grid-template-columns:45% 49%}
+#ram .text{grid-column:2}
+#ram .chart{grid-area:1/1;padding:0}
+#world{display:block;padding:5cqw 0 0}
+#world .text{width:50%}
+#world figure{margin:1.4cqw -8.14% 3cqw}
+#world figcaption{right:7%}
+.pair{display:grid;grid-template-columns:1fr 1fr;margin:0 var(--pad)}
+.pair section{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:2cqw;margin:0;padding:3cqw 3cqw 5cqw 0}
+#ticks{border-right:1px solid var(--line)}
+#mods{padding-left:3cqw;padding-right:0}
+.pair figure{width:100%}
+.pair figure svg{height:26cqw;mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
+.sources a{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:1.4em 0;font-size:clamp(13px,1.35cqw,22px)}
+.sources span{color:var(--a)}
+.intro{position:relative;z-index:1;pointer-events:none}
+.intro a{pointer-events:auto}
+.terrain{isolation:isolate;cursor:crosshair}
+.terrain:focus-visible{outline-offset:-3px}
+.terrain svg,.texture{position:absolute;inset:0;height:100%;width:100%}
+.texture{background:url(/demo/texture.svg) center/100% 100%;mix-blend-mode:overlay;pointer-events:none}
+.terrain g[data-chunk]{fill:#34353a;stroke:#55565d;stroke-width:.75}
+.terrain .f0{fill:#0d0e10}
+.terrain .f1{fill:#222329}
+.terrain .hot path:where(:not(.guide)){stroke:#efa54c;fill:#f69639}
+.terrain .hot .f0{fill:#53250e}
+.terrain .hot .f1{fill:#954215}
+.terrain .hot .f3{fill:#ffc475}
+.terrain .guide{stroke:#e2a565;fill:none;stroke-dasharray:3 6;pointer-events:none}
+.pin{pointer-events:none;position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-100%);color:#ffda99;font:clamp(11px,1.1cqw,17px) M;white-space:nowrap;text-shadow:0 1px 4px #000;display:grid;justify-items:center}
+.pin:after{content:"";height:clamp(36px,8cqw,128px);width:1px;background:#ffcc84;margin-top:5px}
+.pin:before{content:"";width:6px;height:6px;position:absolute;bottom:0;border-radius:50%;background:#fff}
+.caption{position:relative}
+.meter{white-space:nowrap}
+.hud{position:fixed;z-index:10;left:12px;top:12px;background:#080808eb;padding:12px 38px 12px 16px;max-width:95vw}
+.hud pre{margin:0;font:13px M;white-space:pre-wrap}
+.hud button{position:absolute;right:0;top:0;width:34px;height:34px}
+.debugKey{padding:3px 6px;color:#ccc;border-radius:4px;border:1px solid #464649;margin-right:6px}
+.debugKey:hover,.hud button:hover{background:#37373a}
+figure svg,figure button{display:block;width:100%;height:auto}
+figure button{position:relative}
+figure button:focus-visible{outline:1px dashed var(--a);outline-offset:-4px}
+figure figcaption{pointer-events:none}
+#world img{height:auto}
+.pulse{stroke-dasharray:.13 1;stroke-linecap:round}
+.lamp,.log,.leaf,.chip,.heart{transform-box:fill-box;transform-origin:center}
+.felled :is(.log,.leaf,.chip,.heart){opacity:0}
+#ticks .circuit{opacity:.75}
+#ticks .lamp{opacity:.78}
+#ticks .charged :is(.lamp,.circuit){opacity:1;filter:brightness(1.4)}
+#mods button[data-action="regrow"]:after{content:"Regrow ↻";position:absolute;top:44%;left:50%;transform:translate(-50%,-50%);color:var(--a);font:14px M}
+@media(prefers-reduced-motion:no-preference){
+  .moving path{transition:fill .32s ease,stroke .32s ease}
+  .pin{transition:left .45s ease,top .5s cubic-bezier(.22,.8,.25,1)}
+  .terrain ellipse{transition:cx .45s ease,cy .5s ease}
+  .go,.go b{transition:transform .2s}
+  .go:hover{transform:translateY(-2px)}
+  .go:hover b{transform:translateX(3px)}
+}
+@media(max-width:750px){
+  #world .text{width:100%}
+  #world figure{margin:0 -5.56%}
+  .pair{display:block;margin:0}
+  .pair section[id]{flex-direction:column;gap:22px;padding:32px 0;margin:0 var(--pad);border-right:0}
+  .pair figure svg{height:auto;max-height:62cqw}
+  .caption{gap:6px}
+  .caption samp{font-size:clamp(9px,2.45cqw,11px)}
+}
+.fabric{display:block;margin-top:clamp(24px,3cqw,48px);padding-top:clamp(18px,2cqw,32px);border-top:1px solid var(--line)}
+.fabric small{margin:0;letter-spacing:0;text-transform:none}
+.fabric p{margin:.7em 0}
+.fabric strong{font:600 clamp(12px,1.25cqw,20px) I}

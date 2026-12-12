@@ -158,6 +158,6 @@ impl super::Game {
 #[cfg(browser_threads)]
 impl Game {
     pub(crate) fn finish_generation(&mut self) {
-        self.world.terrain_workers(0);
+        self.world.terrain_workers(0, 0);
     }
 }

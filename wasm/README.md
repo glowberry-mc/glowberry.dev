@@ -31,6 +31,27 @@ Create views from the current `memory.buffer` after each call that can allocate.
 
 The build runs `examples/reference.rs` on the host. It bakes the terrain JSON from the local data and hashes each chunk through Glowberry's native coordinate accessor. Then `check.mjs` loads the compiled WASM, passes it the JSON and hashes every returned block in wire order. Cases cover two coordinates, a seed change on the same instance and a negative 64-bit seed with the same low bits as seed 42. The check also looks up a generated block's name through the ABI.
 
+## Browser server generation
+
+The demo uses `./wasm/server/build.sh`. It stages the pinned server with
+the terrain generator and hot paths from Glowberry #160. The threaded
+build prepares terrain and structure starts up to five requests ahead.
+Only the server worker decorates, lights and installs chunks. A save
+includes the partial chunks it has used, never speculative results.
+
+To compare both builds in Chromium after building the WASM modules:
+
+```sh
+pnpm build
+SERVER_RADIUS=7 node --test tests/threads.test.mjs
+```
+
+This generates 225 fresh chunks on seed 42 in each mode. The timer starts
+when the region is announced, before the terrain pool starts, and stops on
+delivery of the last chunk. It includes map sampling and tick breaks.
+Resource preparation, rendering and saving are outside the timer. The test
+compares the heights and voxel materials delivered to the map in order.
+
 ## Redstone
 
 Run `./wasm/redstone/build.sh` before building the site. It stages the selected

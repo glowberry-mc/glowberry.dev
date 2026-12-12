@@ -30,7 +30,7 @@ test('shared and serial workers return identical seed 42 map blocks', {timeout: 
     return page.evaluate(({script, radius, shared}) => new Promise((resolve, reject) => {
       const server = new Worker('/demo-assets/'+script, {type:'module'})
       const hashes = []
-      let mode, start
+      let mode, start, joined, ticks = 0
       server.onerror = e => reject(new Error(e.message))
       server.onmessage = ({data}) => {
         if (data.type === 'error') return reject(new Error(data.message))
@@ -39,18 +39,26 @@ test('shared and serial workers return identical seed 42 map blocks', {timeout: 
           mode = data.message
           console.log(mode)
         }
+        if (data.type === 'stats') ticks = data.stats.ticks
         if (data.type !== 'chunk') return
+        if (data.restored) return reject(new Error('Expected freshly generated chunks'))
         if (!(data.heapUsed > 0 && data.heapUsed <= data.heapPeak && data.heapPeak <= data.memoryBytes)) {
           return reject(new Error('Inconsistent Rust heap measurements'))
         }
         const {x,z,heights,voxels} = data.surface
         hashes.push(Promise.all([x,z, ...[heights,voxels.materials].map(async bytes =>
           Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))))]))
+        if (hashes.length === 25) joined = performance.now()
         if (hashes.length === 25 || hashes.length === (radius*2+1)**2) {
-          console.log(hashes.length, Math.round(performance.now()-start), data.heapPeak)
+          const ms = performance.now() - start
+          console.log(hashes.length, 'chunks in', Math.round(ms), 'ms,',
+            (1000 * hashes.length / ms).toFixed(1), 'chunks/s, peak Rust heap', data.heapPeak, 'bytes')
         }
         if (hashes.length === (radius*2+1)**2) {
           server.terminate()
+          if (performance.now() - joined > 1000 && ticks === 0) {
+            return reject(new Error('Server clock stalled during terrain generation'))
+          }
           Promise.all(hashes).then(chunks => resolve({mode,chunks}), reject)
         }
       }

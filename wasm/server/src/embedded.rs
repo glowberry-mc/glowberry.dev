@@ -296,5 +296,10 @@ pub extern "C" fn terrain_workers(count: u32) -> u32 {
         GAME.with_borrow_mut(|game| game.as_mut().unwrap().finish_generation());
         return 0;
     }
-    REGION.with_borrow_mut(|r| r.as_mut().unwrap().world.terrain_workers(count))
+    REGION.with_borrow_mut(|r| {
+        let region = r.as_mut().unwrap();
+        region
+            .world
+            .terrain_workers(count, region.shared.config.view_distance)
+    })
 }

@@ -250,11 +250,19 @@ async function runWorld(runtime: Awaited<ReturnType<typeof serverRuntime>>, name
   report()
   startClock()
   // Let timers and console commands run between expensive generation calls.
+  // A normal message lets due ticks run too. scheduler.yield() can take
+  // priority over timers, and nested setTimeout calls add a 4 ms delay.
+  const {port1, port2} = new MessageChannel()
   while (!closing && loaded < chunks.length) {
     const until = performance.now() + 12
     do { loadChunk() } while (loaded < chunks.length && performance.now() < until)
-    await new Promise(resolve => worker.setTimeout(resolve, 0))
+    await new Promise<void>(resolve => {
+      port1.onmessage = () => resolve()
+      port2.postMessage(null)
+    })
   }
+  port1.close()
+  port2.close()
   server.terrain_workers?.(0)
   if (closing) return
   const restored = (Math.min(radius, storedRadius) * 2 + 1) ** 2

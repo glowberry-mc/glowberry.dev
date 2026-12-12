@@ -3,6 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 checkout=$(cd "${GLOWBERRY_CHECKOUT:-../../../patina}" && pwd)
 revision=fadc752884db93a3d3a2b778d7841b135feaff4a
+worldgen=2fd6a27caa484920c86d5ece0a00fefcf83af509
 entity_fixes=e807d131249e3d3bac100742df6b211e6b1c58a2
 GLOWBERRY_DATA_DIR=$(realpath -m "${GLOWBERRY_DATA_DIR:-$checkout/data/generated}")
 export GLOWBERRY_DATA_DIR
@@ -33,6 +34,12 @@ mkdir -p ../target
 stage=$(mktemp -d "$PWD/../target/server.XXXXXXXX")
 trap 'rm -rf "$stage"' EXIT
 git -C "$checkout" archive "$revision" LICENSE Cargo.toml crates xtask examples/rtp | tar -x -C "$stage"
+# Use the merged terrain engine and the hot paths from #160. The browser
+# owns its chunk queue, so leave native IO and worker scheduling out.
+git -C "$checkout" archive "$worldgen" crates/glowberry-terrain | tar -x -C "$stage"
+git -C "$checkout" diff --no-renames aaa6861679f84a22866512701036abc6abd907a8 "$worldgen" -- \
+    crates/glowberry-features crates/glowberry-data/src/lib.rs crates/glowberry-server/src/world/{chunk,palette}.rs |
+    patch -s -F0 -p1 -d "$stage"
 # Bring the merged slime and kill selector changes into the pinned host until the embedded API lands.
 # server.patch wires the names module into the pre-Fabric command registry.
 git -C "$checkout" diff --no-renames "$entity_fixes~4" "$entity_fixes" -- crates ':(exclude)crates/glowberry-server/src/commands/mod.rs' |

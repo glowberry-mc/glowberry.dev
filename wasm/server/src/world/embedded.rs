@@ -7,6 +7,8 @@ use super::{
     WeatherData, World, WorldClocks, block, io, pipeline::around, portals::Portals, sky,
 };
 use std::sync::Arc;
+#[cfg(browser_threads)]
+use std::{collections::VecDeque, sync::mpsc};
 
 #[derive(Default)]
 pub(super) struct Generation {
@@ -21,19 +23,27 @@ pub(super) struct Generation {
 impl Generation {
     fn finish(&mut self, generator: &Overworld, loaded: &Chunks, at: ChunkPos) -> Box<Chunk> {
         #[cfg(browser_threads)]
-        if let Some(pool) = &self.pool {
-            // Only terrain is independent. Commit in the existing traversal order.
-            let mut pending = 0;
-            for pos in around(at, 2) {
-                if !loaded.contains_key(&pos) && !self.partials.contains_key(&pos) {
-                    pool.jobs.send(pos).unwrap();
-                    pending += 1;
+        if let Some(pool) = &mut self.pool {
+            // Only terrain and structure starts are independent. Keep speculative
+            // results out of the world (and saves) until their neighbourhood is due.
+            if pool.upcoming.front() == Some(&at) {
+                pool.upcoming.pop_front();
+            }
+            for centre in std::iter::once(at).chain(pool.upcoming.iter().take(5).copied()) {
+                for pos in around(centre, 2) {
+                    if !loaded.contains_key(&pos) && !self.partials.contains_key(&pos) {
+                        pool.pending.entry(pos).or_insert_with(|| {
+                            let (send, receive) = std::sync::mpsc::channel();
+                            pool.jobs.send((pos, send)).unwrap();
+                            receive
+                        });
+                    }
                 }
             }
-            for _ in 0..pending {
-                let (pos, mut chunk) = pool.results.recv().unwrap();
-                generator.begin_structures(pos, &mut chunk);
-                self.partials.insert(pos, chunk);
+            for pos in around(at, 2) {
+                if let Some(result) = pool.pending.remove(&pos) {
+                    self.partials.insert(pos, result.recv().unwrap());
+                }
             }
         }
         // Every centre in the 3x3 can write features into the requested
@@ -439,14 +449,15 @@ pub(super) fn save_file(request: io::Request) {
 
 #[cfg(browser_threads)]
 struct Pool {
-    jobs: std::sync::mpsc::Sender<ChunkPos>,
-    results: std::sync::mpsc::Receiver<(ChunkPos, Box<Chunk>)>,
+    jobs: mpsc::Sender<(ChunkPos, mpsc::Sender<Box<Chunk>>)>,
+    pending: HashMap<ChunkPos, mpsc::Receiver<Box<Chunk>>>,
+    upcoming: VecDeque<ChunkPos>,
 }
 
 #[cfg(browser_threads)]
 impl World {
-    pub(crate) fn terrain_workers(&mut self, count: u32) -> u32 {
-        use std::sync::{Mutex, mpsc};
+    pub(crate) fn terrain_workers(&mut self, count: u32, radius: u8) -> u32 {
+        use std::sync::Mutex;
         let generation = self.io.generation().unwrap();
         generation.pool = None;
         let Some(generator) = &self.overworld else {
@@ -455,13 +466,11 @@ impl World {
         if count == 0 {
             return 0;
         }
-        let (jobs, queue) = mpsc::channel();
+        let (jobs, queue) = mpsc::channel::<(ChunkPos, mpsc::Sender<Box<Chunk>>)>();
         let queue = Arc::new(Mutex::new(queue));
-        let (output, results) = mpsc::channel();
         let mut started = 0;
         for _ in 0..count.min(4) {
             let queue = queue.clone();
-            let output = output.clone();
             let generator = generator.clone();
             let spawn = std::thread::Builder::new()
                 .stack_size(2 << 20)
@@ -469,15 +478,15 @@ impl World {
                     let mut scratch = glowberry_terrain::Scratch::default();
                     loop {
                         let job = queue.lock().unwrap().recv();
-                        let Ok(pos) = job else { break };
-                        let chunk = generator.terrain(&mut scratch, pos);
-                        let result = (pos, Box::new(chunk));
+                        let Ok((pos, output)) = job else { break };
+                        let mut chunk = Box::new(generator.terrain(&mut scratch, pos));
+                        generator.begin_structures(pos, &mut chunk);
                         crate::heap::publish();
-                        if output.send(result).is_err() {
+                        if output.send(chunk).is_err() {
                             break;
                         }
                     }
-                    drop((scratch, queue, output, generator));
+                    drop((scratch, queue, generator));
                     crate::heap::publish();
                 });
             if spawn.is_err() {
@@ -486,7 +495,19 @@ impl World {
             started += 1;
         }
         if started >= 2 {
-            generation.pool = Some(Pool { jobs, results });
+            // Match fromCentre in region.ts. This is a scheduling hint only.
+            let upcoming = (0..=i32::from(radius))
+                .flat_map(|r| {
+                    around(ChunkPos { x: 0, z: 0 }, r)
+                        .filter(move |pos| pos.x.abs().max(pos.z.abs()) == r)
+                })
+                .filter(|pos| !self.chunks.contains_key(pos))
+                .collect();
+            generation.pool = Some(Pool {
+                jobs,
+                pending: HashMap::new(),
+                upcoming,
+            });
             started
         } else {
             0

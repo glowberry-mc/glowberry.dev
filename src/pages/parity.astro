@@ -1,69 +1,118 @@
 ---
+import { existsSync } from 'node:fs'
 import Site from '../components/Site.astro'
+import Repeaters from '../components/Repeaters.astro'
+import layers from '../site/art/layers.svg?raw'
+import LightLab from '../components/LightLab.astro'
+import Mechanisms from '../components/Mechanisms.astro'
+import '../site/parity.css'
+const redstone = existsSync('public/demo/redstone.wasm') ? '/demo/redstone.wasm' : undefined
 const checks = [
-  {id:'terrain', label:'Base terrain', tool:'worldgen-harness', title:'Block for block.',
-   lead:'We generate the same chunks in Glowberry and vanilla, then compare every block in each sample.',
-   detail:'Overworld base terrain matches Java Edition 26.4 block for block in our samples. Trees, structures and other features come later in generation and have their own tests.'},
-  {id:'lighting', label:'Lighting', tool:'light-harness', title:'Light by light.',
-   lead:'We place and remove blocks, then compare how far the light travels in both worlds.',
-   detail:'The tests check sky light and block light at every position, the sections marked as changed and the exact light update packets sent to players.'},
-  {id:'redstone', label:'Redstone', tool:'redstone-probe', title:'Tick by tick.',
-   lead:'We run the same circuits on Glowberry and vanilla, one game tick at a time.',
-   detail:'Two circuits can finish in the same state even when updates happen in a different order. The probe records piston movement, neighbour updates and scheduled ticks so we can compare the order within each tick.'},
+  {id:'terrain', label:'Terrain', tool:'blob/main/docs/worlddiff.md'},
+  {id:'lighting', label:'Lighting', tool:'tree/main/tools/light-harness'},
+  {id:'redstone', label:'Redstone', tool:'tree/main/tools/redstone-probe'},
 ]
+const repo = 'https://github.com/Glowberry-MC/glowberry/'
 ---
 <Site title="Vanilla parity · Glowberry" description="How Glowberry checks terrain, lighting and redstone against Minecraft Java Edition 26.4.">
-  <div class="guide comparison">
-    {checks.map(({id, title, lead, detail, tool}) => (
-      <div class="sample" data-check={id} hidden={id !== 'terrain'}>
-        <header><h1>{title}</h1><p>{lead}</p></header>
-        <div class="models" aria-label="Illustration">
-          {['Glowberry','Vanilla 26.4'].map((name,side) => (
-            <figure>
-              <svg viewBox="0 0 182 132" aria-hidden="true">
-                {side === 0 ? <g id={'model-'+id} stroke="#090909" stroke-width=".45" stroke-linejoin="round">
-                  {Array.from({length:81},(_,i) => {
-                    const x=i%9, z=Math.floor(i/9)
-                    const distance=Math.abs(x-4)+Math.abs(z-4)
-                    const h=id==='terrain'?2+Math.round((Math.sin(x*.86)+Math.cos(z*.7))*1.1):id==='lighting'&&distance===0?3:1
-                    const lit=id==='terrain'?z===4:id==='lighting'?distance<4:(z===2&&x<=5)||(x===5&&z>=2&&z<=6)||(z===6&&x>=5)
-                    const colour=lit?id==='lighting'?['#fff2be','#ffbb60','#b76523','#653014'][distance]:'#ffb65b':['#58585f','#67676d','#74747a','#84848a','#939398'][h]
-                    return <g transform={'translate('+(91+9*(x-z))+' '+(44+4.5*(x+z)-h*9)+')'}>
-                      <path fill={lit?'#8c4517':'#35353b'} d="M-9 0L0 4.5V19L-9 14.5Z"/>
-                      <path fill={lit?'#5d2d12':'#222226'} d="M9 0L0 4.5V19L9 14.5Z"/>
-                      <path fill={colour} d="M0 -4.5L9 0L0 4.5L-9 0Z"/>
-                    </g>
-                  })}
-                </g> : <use href={'#model-'+id}/>}
-              </svg>
-              <samp>{name}</samp>
-            </figure>
-          ))}
+  <div class="guide parity">
+    <div class="rail">
+      {checks.map(({id,label,tool}) => <a href={'#'+id} data-tool={repo+tool}>{label}</a>)}
+      <a class="more" href={repo+checks[0].tool}>View the test ↗</a>
+    </div>
+    <div data-check="terrain">
+      <header class="pair">
+        <div>
+          <small>Seed 42　 /　 9 chunks</small>
+          <h1>Block for block.</h1>
+          <p>All 884,736 block states matched in this sample. Both servers decorated the chunks in the same order.</p>
+          <button class="more" id="stack" aria-expanded="true">Stack layers ↓</button>
         </div>
-        <div class="rail">
-          {checks.map(check => <a href={'#'+check.id} aria-current={id===check.id?'location':undefined}>{check.label}</a>)}
-          <a class="more" href={'https://github.com/Glowberry-MC/glowberry/tree/main/tools/'+tool}>See the tests ↗</a>
+        <button class="scene layers" aria-label="Toggle the illustrated terrain layers" aria-expanded="true"><Fragment set:html={layers}/></button>
+      </header>
+      <table>
+        <thead><tr><th>Overworld</th><th>Compared</th><th>Differences</th></tr></thead>
+        <tbody>
+          <tr><td>Block states</td><td>884,736</td><td>0</td></tr>
+          <tr><td>Block biomes</td><td>884,736</td><td>0</td></tr>
+          <tr><td>Surface columns</td><td>2,304</td><td>0</td></tr>
+          <tr><td>Block tick queues</td><td>9 chunks</td><td>7 chunks</td></tr>
+        </tbody>
+      </table>
+      <section>
+        <h2>What differed?</h2>
+        <div>
+          <p>Seven chunks had different queues of scheduled block updates. The blocks matched when we saved the worlds, but the next tick could change them.</p>
+          <p>The layers are illustrated. The figures cover chunks (−3, −1) to (−1, 1) in Java Edition 26.4.</p>
+          <a class="more" href="https://github.com/Glowberry-MC/glowberry/blob/main/docs/worlddiff.md">How we compare worlds ↗</a>
+          <a class="more" href="/status/gaps/">Known gaps →</a>
         </div>
-        <section><h2>What we check.</h2><div><p>{detail}</p><p>The diagrams illustrate the comparison. The linked tests run against Mojang’s server.</p></div></section>
+      </section>
+    </div>
+    <div data-check="lighting" hidden>
+      <LightLab/>
+      <section class="details">
+        <div><h2>In open air.</h2><p>We tested these sources and others against vanilla 26.4 in open air. All 97,104 block light and skylight readings matched. The courtyard lets you try a different layout.</p></div>
+        <div><h2>On the wire.</h2><p>All 100 light update packets matched vanilla byte for byte. Both servers also agreed on which chunk sections changed after each edit.</p></div>
+      </section>
+    </div>
+    <div data-check="redstone" hidden>
+      <header class="pair experiment">
+        <div>
+          <small id="topic">Repeater delays</small>
+          <h1 id="headline">Timing is everything.</h1>
+          <p><strong id="engine-note" hidden>This circuit runs in your browser using the same redstone code as the Glowberry server.</strong> <span id="hint"></span></p>
+          <button class="more" id="action">Send a pulse →</button>
+          <button class="more" id="reset">Reset ↺</button>
+        </div>
+        <div class="scene" id="board">
+          <Repeaters/>
+          <div id="edits">
+            <button id="flip">Flip lever</button>
+            {[0,1,2,3].map(i=><button class="delay" style={`left:${(174+i*70)/5.65}%;top:${(69+i*35)/3.45}%`}></button>)}
+          </div>
+        </div>
+        <div class="scene" id="mechanism" hidden>
+          <Mechanisms/>
+          <button id="place" aria-label="Place block"></button>
+        </div>
+      </header>
+      <div class="options switches" id="circuits">
+        <button>Repeaters</button><button>Observer chain</button>
+        <button id="trace" aria-expanded="false">Show ticks ↓</button>
       </div>
-    ))}
+      <div class="readings" id="sandbox"><samp id="feedback" aria-live="polite"></samp><samp id="delay-values"></samp><samp id="engine" data-module={redstone}>Interactive diagram</samp></div>
+      <div id="recording" hidden>
+        <div id="scope">
+          {Array.from({length:4},(_,i)=><button aria-pressed="false">Lamp 0{i+1}</button>)}
+        </div>
+        <div class="transport">
+          <button id="play">▶ Play</button>
+          <button id="earlier" aria-label="Previous lamp change">«</button>
+          <button id="back" aria-label="Previous tick">‹</button>
+          <label class="ticks">
+            <input type="range" min="0" max="44" value="23" aria-label="Game tick"/>
+          </label>
+          <button id="next" aria-label="Next tick">›</button>
+          <button id="later" aria-label="Next lamp change">»</button>
+          <output id="tick"></output>
+        </div>
+        <div class="readings"><samp id="state"></samp><samp>Java Edition 26.4</samp></div>
+      </div>
+      <section id="explanation">
+        <h2>Tick by tick.</h2>
+        <div>
+          <p>Two circuits can finish in the same state even when updates happen in a different order. For this circuit, the block updates matched vanilla in order from tick 0 to tick 44. On tick 3, Glowberry recorded the lever click after the lamp switched on. Vanilla recorded it before. The test compares sounds and block changes separately.</p>
+          <p>Choose Show ticks to replay the recorded circuit, with its original delays. The diagram shows the end of each game tick. Playback is slowed down so you can follow each change.</p>
+          <a class="more" href="https://github.com/Glowberry-MC/glowberry/blob/main/tools/redstone-probe/layouts.txt">See the circuits ↗</a>
+        </div>
+      </section>
+      <section id="quirk" hidden>
+        <h2>Two game ticks.</h2><div><p>Each observer emits a pulse lasting two game ticks. In the test, placing a block at tick 2 starts a chain that lights the lamp at tick 13. Removing the block sends a second pulse.</p><a class="more" href={repo+'blob/main/tools/redstone-probe/layouts.txt'}>See the circuits ↗</a></div>
+      </section>
+    </div>
   </div>
 </Site>
-<style>
-  .models{display:grid;grid-template-columns:1fr 1fr;text-align:center;margin:0 auto 3cqw;max-width:1120px}
-  figure+figure{border-left:1px solid var(--line)}
-  svg{display:block;width:94%;margin:auto}
-  .rail [aria-current]{color:var(--a)}
-  @media(max-width:600px){.models{margin:5cqw -4cqw 8cqw}.rail .more{flex-basis:100%}}
-</style>
 <script>
-  const samples = Array.from(document.querySelectorAll<HTMLElement>('[data-check]'))
-  function selectCheck() {
-    const active = samples.find(sample => sample.dataset.check === location.hash.slice(1)) ?? samples[0]
-    const focused = document.activeElement?.closest('.rail')
-    for (const sample of samples) sample.hidden = sample !== active
-    if (focused) active.querySelector<HTMLAnchorElement>('[aria-current]')?.focus({preventScroll:true})
-  }
-  selectCheck()
-  window.addEventListener('hashchange',selectCheck)
+  import '../site/parity'
 </script>

@@ -30,3 +30,33 @@ Create views from the current `memory.buffer` after each call that can allocate.
 ## Native comparison
 
 The build runs `examples/reference.rs` on the host. It bakes the terrain JSON from the local data and hashes each chunk through Glowberry's native coordinate accessor. Then `check.mjs` loads the compiled WASM, passes it the JSON and hashes every returned block in wire order. Cases cover two coordinates, a seed change on the same instance and a negative 64-bit seed with the same low bits as seed 42. The check also looks up a generated block's name through the ABI.
+
+## Redstone
+
+Run `./wasm/redstone/build.sh` before building the site. It stages the selected
+Glowberry revision with the website's small Rust adapter, then replays the
+three circuits against the optimised WASM. Only a passing module replaces
+`public/demo/redstone.wasm`. The inputs are the same local 26.4 build data
+as the server, with Rust stable, the wasm32-unknown-unknown target, Node
+and Binaryen. The checkout must include `glowberry-block-updates`. Set
+`GLOWBERRY_REDSTONE_REV` to a commit (default `HEAD`) or use `working` to
+test local edits in an explicitly selected checkout.
+
+Opening Redstone loads the module on demand. The simulator runs in memory
+without a server process, network imports or a Minecraft download. The
+diagram slows down the clock and stops it when the circuit settles. A
+source-only build uses the illustrated controls. Show ticks always replays
+the recorded repeater test.
+
+## Lighting
+
+Run `./wasm/light/build.sh` with the same tools and generated reports as
+Redstone. The build checks the five sources, movement, a wall and removal
+before installing `public/demo/light.wasm`. Opening Lighting loads the
+module on demand. The page supplies the courtyard geometry and Glowberry's
+`Relighter` computes block light in the centre of nine loaded chunks.
+The colours are illustrative. Without the module, the page uses a local
+flood fill and omits the WebAssembly label.
+
+The published readings on the page refer to the separate open-air probe.
+The courtyard does not run vanilla.

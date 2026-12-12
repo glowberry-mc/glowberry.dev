@@ -1,3 +1,6 @@
+---
+import GitHubIcon from './GitHubIcon.astro'
+---
 <nav aria-label="Main">
   <a class="brand" href="/"><img src="/demo/glowberry.svg" alt=""/>Glowberry</a>
   <a href="/performance/" aria-current={Astro.url.pathname === "/performance/" ? "page" : undefined}>Performance</a>
@@ -5,18 +8,27 @@
   <a href="/updates/" aria-current={Astro.url.pathname === '/updates/' ? 'page' : undefined}>Updates</a>
   <a href="/demo/" aria-current={Astro.url.pathname === '/demo/' ? 'page' : undefined}>Demo</a>
   <a href="https://docs.glowberry.dev">Docs</a>
-  <a href="https://github.com/Glowberry-MC/glowberry">GitHub ↗</a>
+  <a class="github" href="https://github.com/Glowberry-MC/glowberry" aria-label="GitHub"><span>GitHub ↗</span><GitHubIcon/></a>
 </nav>
 <style>
+  .github :global(svg){display:none}
   @media(max-width:650px){
     nav[aria-label="Main"]{gap:2.4vw;font-size:12px}
   }
-  @media(max-width:520px){
-    nav[aria-label="Main"]{gap:2.4vw;font-size:12px}
-    nav[aria-label="Main"] .brand{font-size:0}
+  @media(max-width:590px){
+    nav[aria-label="Main"] .brand{font-size:0;gap:0}
     nav[aria-label="Main"] .brand img{width:28px}
   }
-  @media(max-width:365px){
-    nav[aria-label="Main"]{gap:2vw;font-size:11px}
+  @media(max-width:460px){
+    nav[aria-label="Main"]{gap:2vw}
+    .github span{display:none}
+    .github :global(svg){display:block;width:16px}
+  }
+  @media(max-width:400px){
+    nav[aria-label="Main"]{font-size:11px}
+  }
+  @media(max-width:359px){
+    nav[aria-label="Main"]{gap:1.3vw;font-size:10.5px}
+    nav[aria-label="Main"] .brand img{width:22px}
   }
 </style>

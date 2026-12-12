@@ -1,41 +1,86 @@
 ---
 import Site from '../components/Site.astro'
-import MemoryChart from '../components/MemoryChart.astro'
+import Excavation from '../components/Excavation.astro'
+import MemoryStick from '../components/MemoryStick.astro'
+import {comparison, memory} from '../site/benchmarks'
 ---
-<Site title="Performance · Glowberry" description="Compare native server memory usage on a flat world in Glowberry and vanilla Java Edition 26.4.">
+<Site title="Performance · Glowberry" description="Compare native server memory and startup times on a flat world in Glowberry and vanilla Java Edition 26.4.">
   <div class="guide">
     <header>
-      <h1>Minecraft, in megabytes.</h1>
-      <p id="workload">One player on a flat world, running Java Edition 26.4.</p>
-    </header>
-    <div id="player"><MemoryChart/></div>
-    <div id="idle" hidden><MemoryChart idle/></div>
-    <div class="rail" role="group" aria-label="Memory usage">
-      <button aria-controls="player" aria-pressed="true">One player</button>
-      <button aria-controls="idle" aria-pressed="false">Idle</button>
-      <a class="more" href="https://github.com/Glowberry-MC/glowberry/blob/main/xtask/src/ram.rs">How we measured it ↗</a>
-    </div>
-    <section>
-      <h2>Run it yourself.</h2>
       <div>
-        <p>From a Glowberry checkout with the 26.4 data generated, run the Linux benchmark with zero players and one bot.</p>
+        <small>Native server　/　Java Edition 26.4</small>
+        <h1>Measured in<br/>megabytes.</h1>
+        <p>On a flat world with one player, Glowberry used about {memory.player.glowberry} MiB of RAM. Vanilla used {memory.player.vanilla} MiB.</p>
+      </div>
+      <div class="art chunk-grid"><Excavation/></div>
+    </header>
+    <section class="ram">
+      <h2>One GiB of RAM.</h2>
+      <p>Each square represents 1 MiB. Both servers count from the first square. Select a chip to see how much each used.</p>
+      <MemoryStick workload="player"/>
+      <MemoryStick workload="idle"/>
+    </section>
+    <section>
+      <div>
+        <small>Startup</small>
+        <h2>Ready for players.</h2>
+        <p>Time from starting the server to accepting connections.</p>
+        <button class="more" id="play">Replay timings ↻</button>
+      </div>
+      <div id="timings">
+        {['Glowberry','Vanilla'].map((name,i) => (
+          <div class="timing">
+            <div>{name}<samp>{i ? 'About 10 s' : 'Under 0.1 s'}</samp></div>
+            <div class="track"><i></i></div>
+          </div>
+        ))}
+        <div class="scale">{[0,2,4,6,8,10].map(s => <samp>{s} s</samp>)}</div>
+      </div>
+    </section>
+    <section>
+      <div>
+        <small>Method</small>
+        <h2>Run it yourself.</h2>
+        <a class="more" href={comparison}>Original figures · 11 Dec 2026 ↗</a>
+      </div>
+      <div>
+        <p>These are rounded results from a flat world. We measured the resident memory of each native server process on Linux. The <a href="/demo/">browser demo</a> reports the Rust heap separately.</p>
+        <p>Generate the 26.4 data in a Glowberry checkout. This command measures each server at idle and again with one bot.</p>
         <pre>cargo xtask ram --level flat --bots 0,1</pre>
-        <p>These rounded figures measure resident memory for each native server process. The browser demo reports the Rust heap separately. Vanilla still does more work per chunk.</p>
-        <a class="more" href="https://github.com/Glowberry-MC/glowberry/blob/main/docs/memory.md">Read the memory layout ↗</a>
+        <p>Results vary by build and machine. Vanilla still does more work per chunk.</p>
+        <a class="more" href="https://github.com/Glowberry-MC/glowberry/blob/main/xtask/src/ram.rs">Read the benchmark ↗</a>
       </div>
     </section>
   </div>
 </Site>
-<style>pre{font:clamp(11px,1.15cqw,18px)/1.6 M;color:var(--a);white-space:pre-wrap}</style>
-<script>
-  const buttons = document.querySelectorAll<HTMLButtonElement>('.rail button')
-  for (const button of buttons) button.onclick = () => {
-    for (const option of buttons) {
-      option.setAttribute('aria-pressed', String(option === button))
-      document.getElementById(option.getAttribute('aria-controls')!)!.hidden = option !== button
-    }
-    document.querySelector('#workload')!.textContent = button.getAttribute('aria-controls') === 'idle'
-      ? 'A flat world before anyone joins, running Java Edition 26.4.'
-      : 'One player on a flat world, running Java Edition 26.4.'
+<style>
+  .guide header{display:grid;grid-template-columns:44% 56%;align-items:center;border-top:1px solid var(--line);padding:3cqw 0;z-index:1;pointer-events:none}
+  header>div:first-child{pointer-events:auto}
+  .guide header p{max-width:32ch}
+  .art{position:relative;width:108%;margin-left:-3%}
+  .art:after{content:'';position:absolute;inset:0;background:url(/demo/texture.svg) center/cover;mask-image:radial-gradient(ellipse,#000 35%,transparent 72%);opacity:.37;mix-blend-mode:screen}
+  .guide .ram{display:block;padding-bottom:3cqw}
+  .ram p{max-width:55ch;margin-bottom:3cqw}
+  pre{font:clamp(11px,1.15cqw,18px)/1.6 M;color:var(--a);white-space:pre-wrap}
+  p a{color:white;text-decoration:underline;text-underline-offset:.18em}
+  .timing>div:first-child,.scale{display:flex;justify-content:space-between;align-items:center}
+  .timing{font-size:clamp(15px,1.6cqw,23px);letter-spacing:-.03em}
+  .timing samp{color:#ddd;font-size:clamp(12px,1.3cqw,20px)}
+  .timing:first-child samp,.more:hover{color:var(--a)}
+  .track{background:#19191e;margin:1cqw 0;height:clamp(14px,2cqw,24px);mask-image:repeating-linear-gradient(90deg,#000 0 .8%,transparent .8% 1%)}
+  .track i{display:block;height:100%;background:#84848d;transform-origin:left}
+  .timing:first-child .track{margin-bottom:2.2cqw}
+  .timing:first-child i{width:1%;background:var(--a)}
+  @media(max-width:750px){
+    .guide header{display:flex;flex-direction:column;align-items:flex-start;padding:8cqw 0 0}
+    .art{width:100%;margin:5cqw 0 1cqw}
+    .guide header p{max-width:40ch}
+    .ram p{margin-bottom:24px}
+    .track{margin:10px 0}
+    .timing:first-child .track{margin-bottom:20px}
   }
+  @media(prefers-reduced-motion:reduce){#play{display:none}}
+</style>
+<script>
+  import '../site/performance'
 </script>

@@ -20,7 +20,10 @@ export function worldList() {
         title.textContent = label(entry)
         const seed = document.createElement('span')
         seed.textContent = entry.seed === undefined ? 'Unknown seed' : 'Seed ' + entry.seed
-        row.append(title, seed)
+        const size = document.createElement('span')
+        size.textContent = entry.size === undefined ? 'Unknown size' : formatSize(entry.size)
+        if (entry.size !== undefined) size.title = 'Saved world · ' + entry.size.toLocaleString('en-GB') + ' bytes'
+        row.append(title, seed, size)
         if (active === entry.name) {
           const running = document.createElement('strong')
           running.textContent = 'Running'
@@ -58,4 +61,10 @@ export function worldList() {
 
 function label(entry: WorldEntry) {
   return entry.legacy ? 'Legacy world · ' + entry.key : entry.name
+}
+
+function formatSize(bytes: number) {
+  if (bytes < 1024) return bytes + ' B'
+  if (bytes < 1024 ** 2) return (bytes / 1024).toFixed(1) + ' KiB'
+  return (bytes / 1024 ** 2).toFixed(1) + ' MiB'
 }

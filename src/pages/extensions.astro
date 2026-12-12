@@ -4,7 +4,7 @@ import tree from '../site/art/tree.svg?raw'
 const repo = 'https://github.com/Glowberry-MC/glowberry'
 ---
 <Site title="Extensions · Glowberry" description="Explore Timber and Random teleport, two official examples of Rust mods and WebAssembly plugins for Glowberry.">
-  <div class="guide">
+  <div class="guide extensions">
     <header><h1>Build on Glowberry.</h1></header>
     <section id="mods">
       <div>
@@ -30,7 +30,7 @@ const repo = 'https://github.com/Glowberry-MC/glowberry'
 <style>
   #mods{padding:1cqw 0 3cqw}
   button,figure :global(svg){display:block;width:100%}
-  figure :global(svg){height:32cqw;min-height:230px}
+  figure :global(svg){height:32cqw;min-height:230px;mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
   figure :global(:is(.log,.leaf,.chip,.heart)){transform-box:fill-box;transform-origin:center}
   figure :global(.felled :is(.log,.leaf,.chip,.heart)){opacity:0}
   @media(max-width:750px){#mods{padding-top:26px}}

@@ -116,7 +116,7 @@ function metrics() {
     get('#elapsed').textContent = (elapsed / 1000).toFixed(2) + ' s'
     get('#population').textContent = 'Chunk 0, 0'
   }
-  get('#average').textContent = samples.length ? (samples.reduce((a,b) => a+b, 0) / samples.length).toFixed(2) + ' ms' : ''
+  get('#average').textContent = samples.length ? (samples.reduce((a,b) => a+b, 0) / samples.length).toFixed(2) + ' ms' : 'N/A'
   const max = Math.max(1, ...samples)
   const points = samples.map((t, i) => (448 * i / Math.max(1, samples.length - 1)).toFixed(1) + ' ' + (80 - 76 * t / max).toFixed(1))
   const line = points.length > 1 ? 'M' + points.join(' ') : ''

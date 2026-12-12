@@ -1,0 +1,16 @@
+[package]
+name = "web-circuits"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+glowberry-block-updates = { path = "../glowberry-block-updates" }
+
+# This cdylib owns the no_mangle exports consumed by the website.
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"

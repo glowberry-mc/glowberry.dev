@@ -7,12 +7,22 @@
 #world figcaption{right:7%}
 .pair{display:grid;grid-template-columns:1fr 1fr;margin:0 var(--pad)}
 .pair section{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:2cqw;margin:0;padding:3cqw 3cqw 5cqw 0}
-#ticks{border-right:1px solid var(--line)}
-#mods{padding-left:3cqw;padding-right:0}
+@media(width > 750px){
+  #ticks{border-right:1px solid var(--line)}
+  #mods{padding-left:3cqw;padding-right:0}
+}
 .pair figure{width:100%}
 .pair figure svg{height:26cqw;mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
-.sources a{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:1.4em 0;font-size:clamp(13px,1.35cqw,22px)}
-.sources span{color:var(--a)}
+.sources{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16em),1fr));column-gap:2cqw;font-size:clamp(13px,1.15cqw,19px)}
+.sources a{display:grid;grid-template-columns:1fr auto;align-content:center;gap:4px;min-height:4.2em;padding:.55em 0;border-bottom:1px solid var(--line)}
+.sources [aria-hidden]{color:var(--a)}
+.sources .crate-description{grid-column:1/-1;color:#b6b6bf;font:clamp(12px,.91cqw,15px)/1.35 I;letter-spacing:-.015em}
+@media(hover:hover) and (pointer:fine){
+  .sources a{min-height:max(66px,4.2em)}
+  .sources .crate-description{visibility:hidden}
+  .sources a:is(:hover,:focus-visible){color:var(--a)}
+  .sources a:is(:hover,:focus-visible) .crate-description{visibility:visible}
+}
 .intro{position:relative;z-index:1;pointer-events:none}
 .intro a{pointer-events:auto}
 .terrain{isolation:isolate;cursor:crosshair}
@@ -61,7 +71,7 @@ figure figcaption{pointer-events:none}
   #world .text{width:100%}
   #world figure{margin:0 -5.56%}
   .pair{display:block;margin:0}
-  .pair section[id]{flex-direction:column;gap:22px;padding:32px 0;margin:0 var(--pad);border-right:0}
+  .pair section[id]{flex-direction:column;gap:22px;padding:32px 0;margin:0 var(--pad)}
   .pair figure svg{height:auto;max-height:62cqw}
   .caption{gap:6px}
   .caption samp{font-size:clamp(9px,2.45cqw,11px)}

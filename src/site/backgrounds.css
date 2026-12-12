@@ -1,0 +1,52 @@
+/* Keep the texture behind the content and off the homepage. */
+.wrap:has(.article,.guide,.compat),.console-header{
+  position:relative;isolation:isolate;
+}
+.wrap:has(.article,.guide,.compat)::before,.console-header::after{
+  content:"";position:absolute;pointer-events:none;z-index:-1;inset:0;
+  background:url(./art/grain.png);opacity:.066;mix-blend-mode:screen;
+}
+.wrap:has(.article,.guide,.compat)::before{
+  height:clamp(540px,73vw,1120px);
+  mask-image:linear-gradient(black 62%,transparent);
+}
+.wrap:has(.article,.extensions)::after,.cinders{
+  content:"";position:absolute;z-index:-2;pointer-events:none;inset:0 0 auto;
+  height:clamp(280px,59vw,930px);
+  --glow:radial-gradient(ellipse 50% 70% at 88% 27%,#642b09,#301203 50%,black 95%);
+  background:url(./art/embers.svg) right top/440px auto,var(--glow);
+  mask-image:radial-gradient(ellipse 48% 61% at 88% 27%,black 22%,transparent 96%);
+  opacity:.57;
+}
+.atlas .chunk-grid::before{inset:-10% -18%}
+.chunk-grid::before,.parity :is(.layers,#light-map)::before{
+  content:"";position:absolute;inset:-25% -22%;z-index:-1;pointer-events:none;
+  background:repeating-linear-gradient(26.565deg,transparent 0 28px,#8a79665c 28.25px,transparent 29.4px),
+             repeating-linear-gradient(-26.565deg,transparent 0 28px,#8a79665c 28.25px,transparent 29.4px);
+  mask-image:radial-gradient(ellipse closest-side,black 40%,transparent);
+}
+.console-header::before{
+  inset:0;opacity:.74;
+  mask-image:radial-gradient(ellipse 57% 78% at 68% 50%,black 24%,transparent);
+}
+@media(max-width:750px){
+  .wrap:has(.article,.extensions)::after,.cinders{background-size:300px auto,auto;opacity:.46}
+  .console-header::before{mask-image:radial-gradient(ellipse 75% 70% at 90% 48%,black,transparent)}
+}
+.ember{
+  position:absolute;pointer-events:none;z-index:-1;
+  width:3px;height:3px;background:#ffcd84;opacity:0;
+  box-shadow:0 0 5px 1px #ff8b27aa,0 0 12px 2px #ff681c52;
+}
+
+/* Replace the tiled dots only while individual sparks can move. */
+.wrap:has(.cinders)::after{
+  background-image:var(--glow);
+  background-size:auto;
+}
+.cinders{
+  background:none;overflow:hidden;z-index:-1;
+  display:grid;direction:rtl;grid-template-columns:repeat(3,440px);align-content:start;
+}
+.cinders svg{display:block;width:100%;overflow:visible}
+@media(max-width:750px){.cinders{grid-template-columns:repeat(3,300px)}}

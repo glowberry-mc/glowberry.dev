@@ -1,4 +1,5 @@
 ---
+import Credit from '../components/Credit.astro'
 import '../demo/console.css'
 
 import Nav from '../components/Nav.astro'
@@ -28,7 +29,7 @@ const paths = {
   </svg>
   <main>
     <Nav/>
-    <header>
+    <header class="chunk-grid console-header">
       <div>
         <h1>Server console</h1>
         <div class="meta"><span id="status" role="status">Offline</span> Java Edition 26.4 <span id="seed"></span></div>
@@ -45,7 +46,7 @@ const paths = {
         <dl><dt>Chunks</dt><dd><span id="chunks">0</span><small id="chunk-rate" title="Average new chunks per second this run"></small></dd></dl>
         <dl title="Generation time during startup, then actual ticks per second"><dt id="rate-label">Tick rate</dt><dd id="elapsed">N/A</dd></dl>
         <div class="graph">
-          <div><span id="chart-label">Time per tick</span><i id="average"></i></div>
+          <div><span id="chart-label">Time per tick</span><i id="average">N/A</i></div>
           <svg viewBox="0 0 448 80" preserveAspectRatio="none" aria-hidden="true">
             <defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="#ffaa44" stop-opacity=".33"/><stop offset="1" stop-color="#ffaa44" stop-opacity=".02"/></linearGradient></defs>
             <path id="area" fill="url(#fill)"/>
@@ -127,7 +128,7 @@ const paths = {
         </div>
       </section>
     </section>
-    <footer><span>Glowberry &nbsp; / &nbsp; WebAssembly</span><span>Protocol 778</span></footer>
+    <footer><span>Glowberry &nbsp; / &nbsp; WebAssembly</span><span>Protocol 778</span><Credit/></footer>
   </main>
   <script>
     import '../demo/console'

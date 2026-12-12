@@ -1,3 +1,4 @@
+@import './backgrounds.css';
 @font-face{font-display:swap;font-family:I;src:url(/demo/inter-400.woff2)}
 @font-face{font-display:swap;font-family:I;src:url(/demo/inter-600.woff2);font-weight:600}
 @font-face{font-display:swap;font-family:M;src:url(/demo/jetbrains-mono-400.woff2)}
@@ -59,7 +60,6 @@ code{font-family:M,monospace}
 .article pre{padding:1em 0;overflow:auto;font-size:clamp(12px,1.1cqw,16px);color:var(--a)}
 @media(max-width:750px){
   :root{--pad:5%}
-  nav a:nth-child(2){display:none}
   nav,footer{gap:clamp(9px,3vw,14px)}
   footer{font-size:11px}
   .brand{gap:5px}
@@ -80,9 +80,10 @@ code{font-family:M,monospace}
   .bar{margin:10px 0 20px}
 }
 footer{height:auto;flex-wrap:wrap;padding:3cqw 0;gap:2cqw}
-@media(max-width:750px){
+footer .signature{display:grid;gap:8px;margin-right:auto;grid-column:1/-1}
+@media(max-width:940px){
   footer{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 6px;padding:26px 0;font-size:12px}
-  footer .brand{grid-column:1/-1;font-size:17px}
+  footer .brand{font-size:17px}
 }
 .guide{margin:0 var(--pad)}
 .guide header{padding:5cqw 0 3cqw}

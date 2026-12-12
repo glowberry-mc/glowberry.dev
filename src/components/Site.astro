@@ -1,4 +1,5 @@
 ---
+import Credit from './Credit.astro'
 import Nav from './Nav.astro'
 import '../site/site.css'
 interface Props { title: string; description: string }
@@ -19,7 +20,10 @@ const {title, description} = Astro.props
       <Nav/>
       <main><slot/></main>
       <footer>
-        <a class="brand" href="/"><img src="/demo/glowberry.svg" alt=""/>Glowberry</a>
+        <div class="signature">
+          <a class="brand" href="/"><img src="/demo/glowberry.svg" alt=""/>Glowberry</a>
+          <Credit/>
+        </div>
         <a href="/performance/">Performance</a>
         <a href="/parity/">Vanilla parity</a>
         <a href="/updates/">Updates</a>
@@ -30,5 +34,6 @@ const {title, description} = Astro.props
         <a href="https://github.com/Glowberry-MC/glowberry">GitHub ↗</a>
       </footer>
     </div>
+    <script src="../site/embers.ts"></script>
   </body>
 </html>

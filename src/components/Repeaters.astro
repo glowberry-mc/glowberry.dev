@@ -1,0 +1,75 @@
+---
+const lamps = [0, 1, 2, 3]
+const tiles = Array.from({length:45}, (_,i) => ({x:i%9,z:Math.floor(i/9)}))
+const panes = Array.from({length:9}, (_,i) => ({x:i%3,z:Math.floor(i/3)}))
+---
+<svg viewBox="0 -10 565 345" aria-hidden="true" class="circuit">
+  <defs>
+    <radialGradient id="lamp-glow">
+      <stop stop-color="#ffce59" stop-opacity=".85"/>
+      <stop offset=".3" stop-color="#ff8c12" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#f40" stop-opacity="0"/>
+    </radialGradient>
+    <g id="slab" stroke="#060606" stroke-width="1.2">
+      <path d="M-35 0L0 17.5V38L-35 20.5Z" fill="#26262c"/>
+      <path d="M35 0L0 17.5V38L35 20.5Z" fill="#1a1a20"/>
+      <path d="M-35 0L0 -17.5L35 0L0 17.5Z"/>
+    </g>
+    <pattern id="wire-grid" width="70" height="35" patternUnits="userSpaceOnUse" x="244">
+      <path stroke="#1b1b21" fill="none" d="M0 0L70 35M0 35L70 0"/>
+    </pattern>
+    <g id="pin">
+      <path d="M-2.2 0v-9h4.4V0Z" fill="#814320"/>
+      <path d="M-4 -10l4 -2 4 2v4l-4 2 -4 -2Z" fill="currentColor"/>
+      <circle class="lit" cy="-8" r="13" fill="url(#lamp-glow)"/>
+    </g>
+  </defs>
+  <path d="M0 0H565V320H0Z" fill="url(#wire-grid)"/>
+  {tiles.map(({x,z}) => <use href="#slab" x={244+(x-z)*35} y={35+(x+z)*17.5} fill={['#424249','#38383f','#393940'][(x*2+z)%3]}/>)}
+  <g class="supply" stroke-width="4" fill="none">
+    <path d="M104 105L139 87.5L384 210"/>
+    {lamps.map(i => <path d={`M${139+i*70} ${87.5+i*35}l35 -17.5`}/>)}
+  </g>
+  <g transform="translate(-140 70)">
+    <path d="M225 28L244 18.5L263 28V35L244 44.5L225 35Z" fill="#929299" stroke="#212125"/>
+    <g class="lever">
+      <path d="M244 27l16 -21" stroke="#c38c52" stroke-width="7"/>
+      <path d="M256 11l4 -5" stroke="#eee2bf" stroke-width="9"/>
+    </g>
+  </g>
+  {lamps.map(i =>
+    <g transform={`translate(${139+i*70} ${52.5+i*35})`} data-lane>
+      <g class="lamp" transform="translate(70 -34)">
+        <path d="M-34 0L0 -17L34 0V34L0 51L-34 34Z" fill="#281911" stroke="#0e0a08"/>
+        {panes.map(({x,z}) => <>
+          {[-1,1].map(side => <path d={`M${side*(3+x*10)} ${18-x*5+z*10}l${side*8} -4v8l${-side*8} 4Z`}/>)}
+          <path class="top" d={`M${(x-z)*10} ${-14+(x+z)*5}l8 4 -8 4 -8 -4Z`}/>
+        </>)}
+        <circle class="lit" cy="12" r="72" fill="url(#lamp-glow)"/>
+      </g>
+      <g class="repeater">
+        <path d="M0 12L35 -5.5L70 12V17.5L35 35L0 17.5Z" fill="#716d67"/>
+        <path d="M0 12L35 -5.5L70 12L35 29.5Z" fill="#bbb7ae"/>
+        <path d="M17.5 20.75L52.5 3.25" stroke="#822426" stroke-width="3"/>
+        <use href="#pin" x={35+5*35/16} y={12-5*17.5/16}/>
+        <use href="#pin" data-delay x="35" y="12"/>
+      </g>
+      <text x="0" y="75" text-anchor="middle" fill="#b9b9bf" font-family="M" font-size="14">0{i+1}</text>
+    </g>
+  )}
+</svg>
+<style>
+  .circuit{display:block;width:100%}
+  .supply{stroke:#602526}
+  .lever{transform-origin:244px 27px;transform:scaleX(-1)}
+  .powered .supply{stroke:#ff472c}
+  .powered .lever{transform:none}
+  .repeater{color:#9d322a}
+  .lamp{fill:#694232}
+  .lamp .top{fill:#795441}
+  .lit{opacity:0}
+  .on .lit{opacity:1}
+  .on.repeater{color:#ffb964}
+  .on.lamp{fill:#ffbd54}
+  .on.lamp .top{fill:#fff1ab}
+</style>

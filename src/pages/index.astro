@@ -1,4 +1,5 @@
 ---
+import {memory} from '../site/benchmarks'
 import MemoryChart from '../components/MemoryChart.astro'
 import Site from '../components/Site.astro'
 import chunks from '../site/art/chunks.svg?raw'
@@ -7,6 +8,20 @@ import signal from '../site/art/signal.svg?raw'
 import tree from '../site/art/tree.svg?raw'
 import '../site/home.css'
 const repo = 'https://github.com/Glowberry-MC/glowberry'
+const crates = Object.entries({
+  anvil: 'Reads and writes world saves.',
+  bake: 'Builds and caches game data.',
+  data: 'Defines block states and registries.',
+  features: 'Carves caves and places trees and ores.',
+  light: 'Spreads block light and skylight.',
+  'mod-api': 'Lets Rust mods hook into the server.',
+  nbt: 'Reads and writes Minecraft’s NBT format.',
+  plugin: 'Provides the API for WebAssembly plugins.',
+  protocol: 'Encodes and decodes network packets.',
+  server: 'Runs the game loop and handles players.',
+  structures: 'Places villages, ruins and other structures.',
+  terrain: 'Generates Overworld and Nether terrain.',
+})
 ---
 <Site title="Glowberry · Minecraft, in megabytes." description="An MIT-licensed Minecraft Java Edition server in Rust. Explore seed 42 and run Glowberry in your browser.">
   <header id="intro">
@@ -26,18 +41,18 @@ const repo = 'https://github.com/Glowberry-MC/glowberry'
     <div class="text">
       <small>01 &nbsp; / &nbsp; Memory</small>
       <h2>Room to spare.</h2>
-      <p>On a flat world with one player, Glowberry used about 12 MiB of RAM. Vanilla used 880 MiB.</p>
+      <p>On a flat world with one player, Glowberry used about {memory.player.glowberry} MiB of RAM. Vanilla used {memory.player.vanilla} MiB.</p>
       <a class="more" href="/performance/">How we measured it →</a>
     </div>
     <MemoryChart>
-      <div class="footnote"><span>Idle &nbsp; 6 MiB</span><span>Ready in &lt;0.1 s</span></div>
+      <div class="footnote"><span>Idle &nbsp; {memory.idle.glowberry} MiB</span><span>Ready in &lt;0.1 s</span></div>
     </MemoryChart>
   </section>
   <section id="world">
     <div class="text">
       <small>02 &nbsp; / &nbsp; Worlds</small>
       <h2>Bring your own world.</h2>
-      <p>Glowberry loads and saves standard 26.4 worlds directly.</p>
+      <p>Glowberry loads and saves standard 26.4 worlds directly. Test on a copy.</p>
       <a class="more" href="/status/">See what works so far →</a>
     </div>
     <figure>
@@ -79,13 +94,16 @@ const repo = 'https://github.com/Glowberry-MC/glowberry'
     <div class="text">
       <small>05 &nbsp; / &nbsp; MIT</small>
       <h2>MIT-licensed Rust crates.</h2>
-      <p>Terrain, lighting, Anvil and protocol live as MIT-licensed Rust crates.</p>
+      <p>Glowberry spans {crates.length} crates, from world generation and lighting to networking, storage and mod support.</p>
       <p>Overworld base terrain matches vanilla 26.4 1:1 on harness samples, block for block. Light tests compare light values and packets.</p>
-      <a class="more" href="https://github.com/Glowberry-MC/glowberry/tree/main/crates">Browse crates ↗</a>
+      <a class="more" href={repo + '/tree/main/crates'}>Browse crates ↗</a>
     </div>
     <div class="sources">
-      {['terrain', 'light', 'anvil', 'protocol'].map(name => (
-        <a href={repo + '/tree/main/crates/glowberry-' + name}><code>glowberry-{name}</code><span>↗</span></a>
+      {crates.map(([name,description]) => (
+        <a href={repo + '/tree/main/crates/glowberry-' + name} aria-label={'glowberry-'+name} aria-describedby={'crate-'+name}>
+          <code>glowberry-{name}</code><span aria-hidden="true">↗</span>
+          <span class="crate-description" id={'crate-'+name}>{description}</span>
+        </a>
       ))}
     </div>
   </section>

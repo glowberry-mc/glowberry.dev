@@ -1,0 +1,31 @@
+---
+const floor = Array.from({length:45},(_,i)=>[i%9,Math.floor(i/9)])
+---
+<svg viewBox="0 0 550 322" aria-hidden="true">
+  <defs>
+    <g id="stone-cube" stroke="#141417" stroke-width="1">
+      <path d="M-31 0L0 15.5L31 0V31L0 46.5L-31 31Z" fill="currentColor"/>
+      <path d="M0 15.5L31 0V31L0 46.5Z" fill="black" opacity=".32"/>
+      <path d="M-31 0L0 -15.5L31 0L0 15.5Z"/>
+    </g>
+  </defs>
+  <path d="M0 0H550V320H0Z" fill="url(#wire-grid)"/>
+  {floor.map(([x,z])=><use href="#slab" transform={`translate(${210+(x-z)*31} ${70+(x+z)*15.5}) scale(.885)`} fill={['#424249','#38383f','#393940'][(x+z*2)%3]}/>)}
+  <g id="chain">
+    <path id="trigger-pad" d="M117 101l31-15.5 31 15.5 -31 15.5Z" fill="none"/>
+    <use id="trigger" href="#stone-cube" x="148" y="70" fill="#9999a4" color="#66666e"/>
+    {Array.from({length:6},(_,i)=>
+      <g data-observer transform={`translate(${179+i*31} ${85.5+i*15.5})`}>
+        <use href="#stone-cube" fill="#808088" color="#48484e"/>
+        <path d="M-13 -6l20 10m-1 -8 4 10 -16-1" fill="none" stroke="#24242a" stroke-width="4"/>
+        <path d="M-24 9l17 8v17l-17-8Z" fill="#29292e"/>
+        <circle cx="-15" cy="21" r="4" fill="currentColor"/>
+        <circle class="glare" cx="-15" cy="21" r="40" fill="url(#lamp-glow)"/>
+      </g>)}
+    <g id="receiver" transform="translate(365 178.5)">
+      <use href="#stone-cube" fill="currentColor"/>
+      <path d="M-21 6v30M-10 11v30M10 11v30M21 6v30M-31 10l31 15.5 31-15.5M-31 20l31 15.5 31-15.5" fill="none" stroke="#3e261e" stroke-width="2"/>
+      <circle class="glare" r="76" cy="13" fill="url(#lamp-glow)"/>
+    </g>
+  </g>
+</svg>

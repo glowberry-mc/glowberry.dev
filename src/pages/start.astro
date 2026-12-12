@@ -20,6 +20,8 @@ import Site from '../components/Site.astro'
     <section>
       <h2>Start the server</h2>
       <div>
+        <p>Before starting the server, add your Minecraft UUID and username to <code>whitelist.json</code> in the repository root. Replace both example values with your own.</p>
+        <pre><code>{'[{"uuid":"00000000-0000-0000-0000-000000000000","name":"Alex"}]'}</code></pre>
         <p>Read the Minecraft EULA first. If you agree, this command accepts it and starts Glowberry in the current directory.</p>
         <pre><code>GLOWBERRY_EULA=true ./target/release/glowberry</code></pre>
       </div>
@@ -27,7 +29,7 @@ import Site from '../components/Site.astro'
     <section>
       <h2>Join your world</h2>
       <div>
-        <p>Add your account to <code>whitelist.json</code> before joining. Once the server is ready, open Minecraft Java Edition 26.4. Choose Multiplayer, then Direct Connection and enter localhost.</p>
+        <p>Once the server is ready, open Minecraft Java Edition 26.4. Choose Multiplayer, then Direct Connection and enter localhost.</p>
       </div>
     </section>
     <ArticleLinks/>

@@ -87,6 +87,7 @@ export interface WorldEntry {
   key: string
   name: string
   seed?: bigint
+  size?: number
   legacy: boolean
 }
 
@@ -105,8 +106,10 @@ export async function listWorlds() {
         const legacy = !key.startsWith('level:')
         const record: unknown = cursor.value
         if (record !== null) {
-          const seed = record && typeof record === 'object' && 'seed' in record ? record.seed : undefined
-          worlds.push({key, legacy, name: legacy ? 'world' : key.slice(6),
+          const data = typeof record === 'object' ? record : {}
+          const seed = 'seed' in data ? data.seed : undefined
+          const size = 'bytes' in data && data.bytes instanceof ArrayBuffer ? data.bytes.byteLength : undefined
+          worlds.push({key, legacy, size, name: legacy ? 'world' : key.slice(6),
             seed: typeof seed === 'bigint' ? seed : legacy && /^-?\d+$/.test(key) ? BigInt(key) : undefined})
         }
         cursor.continue()

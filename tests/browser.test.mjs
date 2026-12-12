@@ -331,7 +331,7 @@ max-players=1`
     request.onsuccess = () => {
       const db = request.result
       const tx = db.transaction('worlds','readwrite')
-      tx.objectStore('worlds').put({seed: 42n}, 'level:world')
+      tx.objectStore('worlds').put({seed: 42n, bytes: new ArrayBuffer(1536)}, 'level:world')
       tx.oncomplete = () => { db.close(); resolve() }
       tx.onabort = () => reject(tx.error)
     }
@@ -381,6 +381,8 @@ max-players=1`
     kind === 'minecraft:slime' && uuid === id && max === 16), slime[4])
   await page.click('#worlds-tab')
   await page.locator('#world-list strong').filter({hasText:'Running'}).waitFor()
+  const saved = page.locator('#world-list > div').filter({hasText:'superflat42'})
+  assert.match(await saved.innerText(), /[0-9]+\.[0-9] [KM]iB/)
   assert.equal(await page.getByRole('button', {name:'Delete superflat42'}).count(), 0)
   const other = await page.context().newPage()
   await other.goto('https://demo.test/demo/index.html')
@@ -398,6 +400,7 @@ max-players=1`
   await page.reload()
   await page.click('#worlds-tab')
   await page.getByRole('button', {name:'Delete world',exact:true}).waitFor()
+  assert.equal(await page.innerText('#world-list [title]'), '1.5 KiB')
   assert.equal(await remove.count(), 0)
   await page.uncheck('#consent')
   await page.reload()

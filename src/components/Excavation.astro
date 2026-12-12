@@ -1,0 +1,52 @@
+---
+import { memory } from '../site/benchmarks'
+
+// Draw back to front. Separate the lit blocks so each can travel to its own cell.
+const rock: string[] = []
+const lights: {x:number; y:number}[] = []
+for (let row = 0; row < 51; row++) {
+  for (let x = 0; x < 26; x++) {
+    const z = row - x
+    if (z < 0 || z >= 26) continue
+    const distance = (x - 13) ** 2 + (z - 13) ** 2
+    const height = Math.max(0, Math.round(3 + 1.8 * Math.sin(x * .47) + 1.2 * Math.cos(z * .58)
+      + 1.4 * Math.sin(row * .38) - 4 * Math.exp(-distance / 19)))
+    const u = 310 + 11 * (x - z)
+    const v = 46 + 5.5 * row
+    if (x >= 11 && x < 11 + memory.player.glowberry / 3 && z >= 11 && z < 14) {
+      lights.push({ x: u, y: v - 32 })
+    }
+    const warmth = Math.exp(-distance / 42)
+    const shade = 32 + 4 * height + 6 * Math.sin(x * 73 + z * 53) + 90 * Math.exp(-distance / 36)
+    const colour = [shade + warmth * 105, shade + warmth * 35, shade + 7]
+      .map(n => Math.floor(n).toString(16).padStart(2,'0')).join('')
+    rock.push(`<use href="#stone" x="${u}" y="${v - height * 8}" fill="#${colour}"/>`)
+  }
+}
+---
+<svg viewBox="0 0 620 390" aria-hidden="true" class="quarry">
+  <defs>
+    <g id="stone" stroke="black" stroke-opacity=".45" stroke-width=".65">
+      <path d="M-11 0L0 -5.5 11 0v32L0 37.5 -11 32Z"/>
+      <path d="M-11 0L0 5.5v32L-11 32Z" fill="#0005"/>
+      <path d="M11 0L0 5.5v32L11 32Z" fill="#0009"/>
+    </g>
+    <radialGradient id="glow">
+      <stop stop-color="#ffbf38" stop-opacity=".7"/><stop offset="1" stop-color="#ff5400" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g set:html={rock.join('')}/>
+  <ellipse cx="305" cy="156" rx="141" ry="99" fill="url(#glow)" data-light/>
+  {lights.map(({x,y}) => (
+    <g transform={`translate(${x} ${y})`}>
+      <g data-block stroke="#b96110" stroke-width=".45">
+        <path fill="#ffaf36" d="M-11 0L0 5.5v24L-11 24Z"/>
+        <path fill="#f27b14" d="M11 0L0 5.5v24L11 24Z"/>
+        <path fill="#fff0a2" d="M0 -5.5L11 0 0 5.5 -11 0Z"/>
+      </g>
+    </g>
+  ))}
+</svg>
+<style>
+  .quarry{display:block;width:100%;overflow:visible;pointer-events:none}
+</style>

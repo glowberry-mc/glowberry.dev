@@ -1,39 +1,130 @@
 ---
 import Site from '../components/Site.astro'
+
 const updates = [
   {
-    date: '2026-12-12', label: '12 Dec 2026',
+    date: '2026-12-12',
     entries: [
-      {title:'Browser demo', href:'/demo/', notes:[
-        'Open Worlds in the console to delete a local save. Stop the server first if the world is running.',
-        'New worlds now honour the flat preset in server.properties. Existing worlds keep their original terrain type.',
-      ]},
-      {title:'Fabric compatibility', href:'/status/#fabric', notes:[
-        'Three unmodified Fabric server mods now run together on Glowberry. We tested join messages, teleport commands and harvesting on Java Edition 26.4.',
-      ]},
+      {
+        title: 'Browser demo', href: '/demo/', commits: ['d1bf63fc'], website: true,
+        note: 'Run Glowberry in your browser. Set level-type to flat in server.properties to start a superflat world. Existing saves keep their terrain, so use a new level-name or delete the old save under Worlds after stopping the server.',
+      },
+      {
+        title: 'Fabric compatibility', href: '/status/#fabric', commits: ['70a18968', '1802ff6c'],
+        note: 'We ran three unmodified Fabric server mods together on 26.4. Join and leave messages, teleport requests, saved homes and harvesting matched Fabric in our tests.',
+      },
+      {
+        title: 'Slimes and selectors', commits: ['61a18b06', '2641302e', 'e807d131'],
+        note: 'Larger slimes now split when they die. The /kill command can target mobs and dropped items too. Try /kill @e[type=pig] to target just the pigs.',
+      },
+      {
+        title: 'How bright is a brown mushroom?', href: '/parity/#lighting', commits: ['0745df42', 'aaa68616'],
+        note: 'One light level on its own block and zero on all six neighbours. We checked what happens when you place, move and remove light sources across a chunk boundary.',
+      },
     ],
   },
   {
-    date:'2026-12-11', label:'11 Dec 2026',
-    entries:[
-      {title:'Rust mods', href:'/extensions/', notes:[
-        'You can compile Rust mods straight into Glowberry. Our first example, Timber, lets you fell a tree by sneaking and chopping one log with an axe.',
-      ]},
+    date: '2026-12-11',
+    entries: [
+      {
+        title: 'Rust mods', href: '/extensions/', commits: ['691497ef'],
+        note: 'You can compile Rust mods straight into Glowberry. Our first example, Timber, lets you fell a tree by sneaking and chopping one log with an axe.',
+      },
+      {
+        title: 'Setting up a server', href: '/start/', commits: ['a12eb2ae', '7ec97d7d'],
+        note: 'Configure a world in server.properties. On first start, Glowberry prepares game data from the Minecraft server JAR and caches it for the next run.',
+      },
+    ],
+  },
+  {
+    date: '2026-12-10',
+    entries: [
+      {
+        title: 'Minecraft 26.4', commits: ['63471708', '30e87dc2', 'f2ef7b7e', '3fdeea16'],
+        note: 'Glowberry moved to Java Edition 26.4. Icicles grow from ice cave ceilings, water fills crevasses in the floor and Frostbite throw ice balls.',
+      },
+      {
+        title: 'A new name', commits: ['35df218c', '94ef4d61'],
+        note: 'PatinaMC became SlabMC, then Glowberry. Both name changes landed on the same day.',
+      },
+      {
+        title: 'Saving between ticks', commits: ['0cc5ce83'],
+        note: 'Autosaves now copy changed chunks a few at a time. The save still captures the whole world at a single tick.',
+      },
+      {
+        title: 'Eyes of ender', href: '/status/gaps/', commits: ['96077afd'],
+        note: 'Eyes of ender point towards strongholds. With the experimental End enabled, a completed portal takes you to an obsidian platform in the void. The islands and dragon fight are still missing.',
+      },
+    ],
+  },
+  {
+    date: '2026-12-08',
+    entries: [
+      {
+        title: 'Redstone, tick by tick', href: '/parity/#redstone', commits: ['47f3802e', '8c24906e', '93defce5'],
+        note: 'Wire, repeaters, comparators, pistons and observers now work. We record the order of block changes in vanilla so we can catch differences even within a single tick.',
+      },
+      {
+        title: 'Into the Nether', commits: ['8b36ae74', '9a633a64', '306fb903'],
+        note: 'Light a portal, explore a fortress or bastion and barter with piglins.',
+      },
+      {
+        title: 'Village life', href: '/status/', commits: ['18d601f7', '1743841b'],
+        note: 'Villagers claim beds and job sites, trade and restock, gather at the bell and go home to sleep.',
+      },
+    ],
+  },
+  {
+    date: '2026-12-07',
+    entries: [
+      {
+        title: 'A world to explore', commits: ['48eee600', '5a675b17', '80bbf268', 'db223af5', 'fe27d1a7'],
+        note: 'We switched to a new terrain generator and built a tool to compare saved worlds with vanilla. Shipwrecks, villages and strongholds started appearing in new chunks.',
+      },
+      {
+        title: 'Crafting and farming', commits: ['050355ad', 'e3e2b922', '91fdb8c9', '2a052307'],
+        note: 'Craft at a workbench, smelt items in a furnace and breed farm animals. The recipe book remembers what you’ve unlocked.',
+      },
+      {
+        title: 'The first WebAssembly plugin', href: '/extensions/', commits: ['508b5d8e', '5af653ad'],
+        note: 'We moved /rtp out of the server and into a plugin. It sends you to a random spot in the world.',
+      },
+    ],
+  },
+  {
+    date: '2026-12-06',
+    entries: [
+      {
+        title: 'The first connection', commits: ['f9f36d76', '5e73e358'],
+        note: 'The first build let a Java Edition 26.3 client join a flat world. Online mode followed later that day.',
+      },
+      {
+        title: 'The first Overworld', commits: ['b4a90493', '8ba2e849', 'c49150b2', '4d1656b0', '5df8aa0f'],
+        note: 'By the end of the day, the server could generate caves, trees and ores, calculate block light and skylight, and save the world in Minecraft’s Anvil format.',
+      },
     ],
   },
 ]
+
+const format = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'})
 ---
 <Site title="Updates · Glowberry" description="Dated updates from the Glowberry server and browser demo.">
   <div class="article updates">
     <header><h1>Updates</h1></header>
     {updates.map(day => (
       <section>
-        <time datetime={day.date}>{day.label}</time>
+        <time datetime={day.date}>{format.format(new Date(day.date))}</time>
         <div>
           {day.entries.map(entry => (
             <article>
-              <h2><a href={entry.href}>{entry.title} →</a></h2>
-              {entry.notes.map(note => <p>{note}</p>)}
+              <h2>{entry.href ? <a href={entry.href}>{entry.title} →</a> : entry.title}</h2>
+              <p>{entry.note}</p>
+              <div class="commits">
+                {entry.commits.map(sha => (
+                  <a href={'https://github.com/Glowberry-MC/' + (entry.website ? 'glowberry.dev' : 'glowberry') + '/commit/' + sha}
+                     aria-label={'View commit ' + sha + ' on GitHub'}>{sha} ↗</a>
+                ))}
+              </div>
             </article>
           ))}
         </div>
@@ -43,9 +134,11 @@ const updates = [
 </Site>
 <style>
   .updates section{grid-template-columns:23% minmax(0,1fr)}
-  time{font:clamp(12px,1.15cqw,17px)/1.6 M;color:#aaaab2}
-  .updates section h2{font:600 clamp(18px,1.65cqw,26px) I;letter-spacing:-.035em;color:var(--a)}
-  .updates a:hover{color:white}
+  time,.commits{font:clamp(12px,1.1cqw,15px)/1.6 M;color:#aaaab2}
+  .updates h2{font:600 clamp(18px,1.65cqw,26px) I;letter-spacing:-.035em}
+  .updates h2 a{color:var(--a)}
+  .updates h2 a:hover{color:white}
   .updates section p{margin-top:.65em}
+  .commits{display:flex;flex-wrap:wrap;gap:.3em 1.2em;margin-top:.8em}
   article+article{margin-top:2.2em}
 </style>

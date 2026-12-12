@@ -1,42 +1,72 @@
 ---
-import ArticleLinks from '../components/ArticleLinks.astro'
-import Status from '../components/Status.astro'
+import Site from '../components/Site.astro'
+import {areas} from '../site/features'
+import world from '../site/art/overworld.svg?url'
+import '../site/status.css'
+
+const groups = Object.entries(areas)
+const landmarks = ['Villages', 'Portals', 'Farming'] satisfies (keyof typeof areas)[]
+const statuses = new Set(groups.flatMap(([,group]) => group.features.map(([,status]) => status)))
 ---
-<Status>
-    <section>
-      <h2>Worlds</h2>
-      <div>
-        <p>Glowberry reads and writes normal and flat Java Edition 26.4 worlds. The Overworld and Nether generate terrain and structures. The End is experimental.</p><p><a href="/status/gaps/">Check the limits before bringing a world over →</a></p>
+<Site title="What works · Glowberry" description="Search Glowberry’s support and known gaps for Minecraft Java Edition 26.4.">
+  <div class="compat">
+    <header><h1>What works?</h1><small>Java Edition 26.4</small></header>
+    <label class="lookup">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input id="query" type="search" aria-label="Search features, blocks and mods" placeholder="Search features, blocks and mods" autocomplete="off"/>
+    </label>
+    <aside>Test on a copy. A piston that breaks a shulker box loses its contents.</aside>
+    <div class="filters">
+      <select id="area" aria-label="Area">
+        <option value="">All areas</option>
+        {groups.map(([area]) => <option>{area}</option>)}
+      </select>
+      <select id="support" aria-label="Status">
+        <option value="">All statuses</option>
+        {[...statuses].map(status => <option>{status}</option>)}
+      </select>
+      <button id="clear" hidden>Clear filters ×</button>
+      <div class="references">
+        <a href="/status/gaps/">Known gaps →</a>
+        <a href="https://github.com/Glowberry-MC/glowberry/issues">GitHub issues ↗</a>
       </div>
-    </section>
-    <section>
-      <h2>Survival</h2>
-      <div>
-        <p>Mining, crafting, farming, breeding and enchanting work. Villagers claim beds and job sites, trade and restock.</p>
+    </div>
+    <div class="atlas">
+      <figure class="chunk-grid" aria-label="Explore the Overworld">
+        <img src={world} width="560" height="380" alt="A village house, a portal and a wheat field beside a river"/>
+        <svg viewBox="0 0 560 380" aria-hidden="true">
+          <defs><radialGradient id="window-light"><stop stop-color="#ffad45" stop-opacity=".68"/><stop offset="1" stop-color="#ff9330" stop-opacity="0"/></radialGradient></defs>
+          <circle cx="203" cy="184" r="42" fill="url(#window-light)"/><circle cx="236" cy="176" r="34" fill="url(#window-light)"/>
+          <g stroke="currentColor" stroke-width="1.5" fill="none"><path d="M177 143L121 87H30M399 188l55-90h82M308 249l-65 69H127"/></g>
+          <g fill="currentColor"><circle cx="177" cy="143" r="4"/><circle cx="399" cy="188" r="4"/><circle cx="308" cy="249" r="4"/></g>
+        </svg>
+        {landmarks.map(area => <button data-landmark={area} aria-pressed="false"><span>{area}</span></button>)}
+      </figure>
+      <div class="description" aria-live="polite">
+        <div data-summary="">
+          <small>Explore the map</small><h2>Pick a landmark.</h2>
+          <p>Select the house, portal or farm to narrow the list below.</p>
+        </div>
+        {groups.map(([area,group]) => <div data-summary={area} hidden>
+          <small>{area}</small><h2>{group.title}</h2><p>{group.summary}</p>
+        </div>)}
+        <button class="more" id="show-all" hidden>Show all features →</button>
       </div>
-    </section>
-    <section>
-      <h2>Redstone</h2>
-      <div>
-        <p>Wire, torches, repeaters, comparators, observers, pistons and hoppers follow vanilla tick order.</p><p><a href="/parity/#redstone">See the redstone tests →</a></p>
-      </div>
-    </section>
-    <section>
-      <h2>Mods and plugins</h2>
-      <div>
-        <p>Rust mods compile into the server. WebAssembly plugins can reload while players stay online.</p><p><a href="/extensions/">Explore the examples →</a></p>
-      </div>
-    </section>
-    <section id="fabric">
-      <h2>Fabric compatibility</h2>
-      <div>
-        <small>In development</small>
-        <p>Glowberry runs a small set of unmodified Fabric server mods through an experimental compatibility layer. Rust still runs the world and the game tick.</p>
-        <p>We ran JoinLeaveMessages, Simple Warp TPA Home Back and RightClickHarvest together, including JamLib for RightClickHarvest. Welcome messages, all 15 commands, saved homes and harvesting matched Fabric in our tests.</p>
-        <p>With five bots connected, Glowberry used 20.8 MiB on its own and 33.0 MiB with those mods loaded.</p>
-        <p>At startup, Glowberry checks trusted jars in <code>mods/</code> and explains any unsupported calls. Building the cached native library needs Java 25 and GraalVM.</p>
-        <p><a href="/status/gaps/#fabric">Check Fabric limitations →</a></p>
-      </div>
-    </section>
-    <ArticleLinks/>
-</Status>
+    </div>
+    <div id="matches" role="status"></div>
+    <div class="index">
+      {groups.map(([area,group]) => group.features.map(([name,status,description,link]) =>
+        <article data-area={area} data-status={status} id={name==='Fabric mods'?'fabric':undefined}>
+          <h3>{name}</h3>
+          <div>
+            {description}
+            {name==='Fabric mods' && <p>Join and leave messages, all 15 commands, saved homes and harvesting matched Fabric in our tests. With five bots on Linux x86_64, settled memory rose from 20.8 MiB to 33.0 MiB. Building the cached native library needs Java 25 and GraalVM. Only install trusted jars in <code>mods/</code>. Glowberry reports unsupported calls at startup.</p>}
+            {link && <a href={link}>{name==='Fabric mods'?'Check Fabric limitations':name==='Browser demo'?'Try the demo':link.startsWith('/parity')?'See the tests':'Explore the examples'} →</a>}
+          </div>
+          <samp>{status}</samp>
+        </article>
+      ))}
+    </div>
+  </div>
+</Site>
+<script src="../site/status.ts"></script>

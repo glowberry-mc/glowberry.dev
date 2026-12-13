@@ -1,4 +1,5 @@
 ---
+import PageHead from '../components/PageHead.astro'
 import Credit from '../components/Credit.astro'
 import '../demo/console.css'
 
@@ -18,10 +19,8 @@ const paths = {
 <!doctype html>
 <html lang="en-GB">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <link rel="icon" href="/demo/glowberry.svg" />
-  <title>Glowberry · Server console</title>
+  <PageHead title="Minecraft server demo in your browser · Glowberry"
+    description="Run Glowberry in your browser with WebAssembly. Generate a Minecraft world, explore the map and try commands in the server console."/>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -56,7 +55,7 @@ const paths = {
       </div>
       <form id="gate">
         <div>
-          <p>23.8 MB from Mojang on first run. Worlds save in this browser.</p>
+          <p data-markdown>23.8 MB from Mojang on first run. Worlds save in this browser.</p>
         </div>
         <label><input type="checkbox" autocomplete="off" required id="consent"/> I accept the <a href="https://aka.ms/MinecraftEULA" target="_blank" rel="noopener">Minecraft EULA ↗</a></label>
         <button class="start">Start demo →</button>

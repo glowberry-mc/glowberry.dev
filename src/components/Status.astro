@@ -3,7 +3,7 @@ import Site from './Site.astro'
 const gaps = Astro.url.pathname.startsWith('/status/gaps')
 const title = gaps ? 'What’s missing' : 'What works'
 ---
-<Site title={title + ' · Glowberry'} description="Feature support and known limitations in Glowberry for Minecraft Java Edition 26.4.">
+<Site title="Known Minecraft compatibility gaps · Glowberry" description="Check known issues with world saves, terrain generation, Nether portals and other Minecraft Java Edition features before running Glowberry.">
   <div class="article status">
     <header><h1>{title}</h1></header>
     <div class="meta">

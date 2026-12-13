@@ -8,7 +8,7 @@ const groups = Object.entries(areas)
 const landmarks = ['Villages', 'Portals', 'Farming'] satisfies (keyof typeof areas)[]
 const statuses = new Set(groups.flatMap(([,group]) => group.features.map(([,status]) => status)))
 ---
-<Site title="What works · Glowberry" description="Search Glowberry’s support and known gaps for Minecraft Java Edition 26.4.">
+<Site title="Minecraft feature compatibility · Glowberry" description="Check which Minecraft Java Edition 26.4 features Glowberry supports. Search by block, game mechanic or mod and see what still differs from vanilla.">
   <div class="compat">
     <header><h1>What works?</h1><small>Java Edition 26.4</small></header>
     <label class="lookup">

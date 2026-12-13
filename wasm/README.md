@@ -59,9 +59,9 @@ Glowberry revision with the website's small Rust adapter, then replays the
 three circuits against the optimised WASM. Only a passing module replaces
 `public/demo/redstone.wasm`. The inputs are the same local 26.4 build data
 as the server, with Rust stable, the wasm32-unknown-unknown target, Node
-and Binaryen. The checkout must include `glowberry-block-updates`. Set
-`GLOWBERRY_REDSTONE_REV` to a commit (default `HEAD`) or use `working` to
-test local edits in an explicitly selected checkout.
+and Binaryen. The build pins `glowberry-block-updates` at `81d26314`.
+Set `GLOWBERRY_REDSTONE_REV` to another commit or use `working` to test
+local edits in the selected checkout.
 
 Opening Redstone loads the module on demand. The simulator runs in memory
 without a server process, network imports or a Minecraft download. The

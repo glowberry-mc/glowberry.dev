@@ -19,15 +19,28 @@ pnpm build
 node --test tests/site.test.mjs
 ```
 
-## Building the demo
+## Cloudflare Pages
 
-This repository does not ship the `/demo/` WebAssembly modules. Building the private demo needs Rust 1.100.1, `patch`, Binaryen and a Glowberry checkout at `../patina`, or `GLOWBERRY_CHECKOUT`, with the pinned commits and 26.4 data from `cargo xtask datagen`:
+Use the v3 build image, the repository root and the `main` branch. Set
+`NODE_VERSION=24.22.3`, `PNPM_VERSION=11.27.0` and `SKIP_DEPENDENCY_INSTALL=1`.
+Run `pnpm install --frozen-lockfile && pnpm build` and publish only `dist`.
+The build needs no credentials, Glowberry checkout or Minecraft data.
+
+The two server modules, lighting and redstone are committed in `public/demo/`.
+The build checks their SHA-256 digests and rejects unexpected output paths.
+Review new modules for embedded content before changing the digests in
+`scripts/check-dist.mjs`. Keep the terrain test module and manifest in
+`tests/public/demo/`. The separate test build writes to `dist-test`.
+
+## Rebuilding the demo
+
+Rebuilding the modules needs Rust 1.100.1, `patch`, Binaryen and a Glowberry checkout at `../patina`, or `GLOWBERRY_CHECKOUT`, with the pinned commits and 26.4 data from `cargo xtask datagen`:
 
 ```sh
 rustup target add wasm32-wasip1 wasm32-wasip1-threads wasm32-unknown-unknown
 ./wasm/server/build.sh
-./wasm/light/build.sh     # Optional, enables live courtyard lighting
-./wasm/redstone/build.sh  # Optional, requires glowberry-block-updates in the selected revision
+./wasm/light/build.sh
+./wasm/redstone/build.sh
 ./wasm/build.sh
 pnpm test
 ```

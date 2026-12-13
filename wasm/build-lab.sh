@@ -13,7 +13,7 @@ if [[ ! -f "$GLOWBERRY_DATA_DIR/glowberry/server_jar.json" ]]; then
 fi
 export RUSTUP_TOOLCHAIN=stable
 export CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-2}
-export CARGO_TARGET_DIR="$PWD/../target/$module"
+export CARGO_TARGET_DIR="$(realpath -m ../target/$module)"
 mkdir -p ../target ../../public/demo
 stage=$(mktemp -d "$PWD/../target/$module.XXXXXXXX")
 trap 'rm -rf "$stage"' EXIT

@@ -49,7 +49,7 @@ cp Cargo.lock "$stage/"
 cp -R src/. "$stage/crates/glowberry-server/src/"
 export CARGO_TARGET_DIR="$PWD/../target/server"
 export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-3}"
-export RUSTFLAGS="-C link-arg=-zstack-size=8388608 --remap-path-prefix=$stage=/demo --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo"
+export RUSTFLAGS="-C link-arg=-zstack-size=8388608 --remap-path-prefix=$stage=/demo --remap-path-prefix=$CARGO_TARGET_DIR=/target --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo"
 mkdir -p ../../public/demo
 build() {
     local target=$1 name=$2

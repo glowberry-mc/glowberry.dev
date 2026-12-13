@@ -6,7 +6,7 @@ const updates = [
     date: '2026-12-12',
     entries: [
       {
-        title: 'Browser demo', href: '/demo/', commits: ['d1bf63fc'], website: true,
+        title: 'Browser demo', href: '/demo/', commits: [],
         note: 'Run Glowberry in your browser. Set level-type to flat in server.properties to start a superflat world. Existing saves keep their terrain, so use a new level-name or delete the old save under Worlds after stopping the server.',
       },
       {
@@ -119,12 +119,12 @@ const format = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', y
             <article>
               <h2>{entry.href ? <a href={entry.href}>{entry.title} →</a> : entry.title}</h2>
               <p>{entry.note}</p>
-              <div class="commits">
+              {entry.commits.length > 0 && <div class="commits">
                 {entry.commits.map(sha => (
-                  <a href={'https://github.com/Glowberry-MC/' + (entry.website ? 'glowberry.dev' : 'glowberry') + '/commit/' + sha}
+                  <a href={'https://github.com/Glowberry-MC/glowberry/commit/' + sha}
                      aria-label={'View commit ' + sha + ' on GitHub'}>{sha} ↗</a>
                 ))}
-              </div>
+              </div>}
             </article>
           ))}
         </div>

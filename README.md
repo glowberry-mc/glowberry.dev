@@ -1,52 +1,77 @@
 # glowberry.dev
 
-The Astro website for [Glowberry](https://github.com/Glowberry-MC/glowberry), a Minecraft Java Edition 26.4 server in Rust, plus the browser console at `/demo/`.
+<sub>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</sub>
 
-## Running the site
+The website for [Glowberry](https://github.com/glowberry-mc/glowberry), a Minecraft Java Edition 26.4 server written in Rust. You can [run the server in your browser](https://glowberry.dev/demo/), generate a world and try commands from the console.
 
-The site runs on Node 24 and pnpm without building WebAssembly or cloning Glowberry:
+- **[Low RAM](https://glowberry.dev/performance/).** Compare memory use and startup time with vanilla on a flat world, then run the same benchmark locally.
+- **[Vanilla parity](https://glowberry.dev/parity/).** Compare nine chunks block for block, move a light around a courtyard and step through a redstone circuit one tick at a time.
+- **[What works](https://glowberry.dev/status/).** Look up a block, feature or mod and check the [known gaps](https://glowberry.dev/status/gaps/) before bringing a copy of your world.
+
+To run Glowberry on your own machine, see [Get started](https://glowberry.dev/start/) or read the [docs](https://docs.glowberry.dev/).
+
+## Quick start
+
+The site uses Astro, Node 24 and pnpm. The WebAssembly modules are checked in, so you can work on the site without Rust, a Glowberry checkout or Minecraft data.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Check types, build and run the site test:
+To check the types, build the site and test the published pages with Playwright Chromium:
 
 ```sh
 pnpm check
 pnpm build
-node --test tests/site.test.mjs
+node --test tests/output.test.mjs tests/site.test.mjs
 ```
 
-## Cloudflare Pages
+The build writes the site to `dist/`. It generates `sitemap.xml`, `robots.txt` and an index for agents at `llms.txt` from the same pages. Each page has a Markdown copy alongside it, so the setup commands, benchmark results and compatibility notes stay in sync with the HTML.
 
-Use the v3 build image, the repository root and the `main` branch. Set
-`NODE_VERSION=24.22.3`, `PNPM_VERSION=11.27.0` and `SKIP_DEPENDENCY_INSTALL=1`.
-Run `pnpm install --frozen-lockfile && pnpm build` and publish only `dist`.
-The build needs no credentials, Glowberry checkout or Minecraft data.
+## Browser demo
 
-The two server modules, lighting and redstone are committed in `public/demo/`.
-The build checks their SHA-256 digests and rejects unexpected output paths.
-Review new modules for embedded content before changing the digests in
-`scripts/check-dist.mjs`. Keep the terrain test module and manifest in
-`tests/public/demo/`. The separate test build writes to `dist-test`.
+Glowberry runs locally in your browser. On first start, after you accept the [Minecraft EULA](https://aka.ms/MinecraftEULA), the browser downloads the 26.4 server jar directly from Mojang and verifies it. It caches the baked game data and saves your worlds in IndexedDB.
+
+Serve the headers in [public/_headers](public/_headers) for threaded world generation. Without them the demo uses the single-threaded server.
+
+Never commit, serve or redistribute Mojang's jar, generated game data or assets.
 
 ## Rebuilding the demo
 
-Rebuilding the modules needs Rust 1.100.1, `patch`, Binaryen and a Glowberry checkout at `../patina`, or `GLOWBERRY_CHECKOUT`, with the pinned commits and 26.4 data from `cargo xtask datagen`:
+The build scripts read pinned commits from a Glowberry checkout at `../patina`. Set `GLOWBERRY_CHECKOUT` to an absolute path if yours lives elsewhere. Run `cargo xtask datagen` in that checkout first to generate the 26.4 data.
+
+The server and terrain builds use Rust 1.100.1. Lighting and redstone use stable Rust. If stable is 1.100.1, one toolchain covers all four builds. Install `patch` and Binaryen, then run these from the website root:
 
 ```sh
-rustup target add wasm32-wasip1 wasm32-wasip1-threads wasm32-unknown-unknown
+rustup target add --toolchain stable wasm32-unknown-unknown
+toolchain=1.100.1
+if rustup run stable rustc --version | grep -qF "rustc 1.100.1 "; then toolchain=stable; fi
+rustup target add --toolchain "$toolchain" wasm32-wasip1 wasm32-wasip1-threads wasm32-unknown-unknown
 ./wasm/server/build.sh
 ./wasm/light/build.sh
 ./wasm/redstone/build.sh
+```
+
+Review the two server modules, lighting and redstone in `public/demo/` for embedded game content before updating their SHA-256 digests in [scripts/check-dist.mjs](scripts/check-dist.mjs). The build rejects changed modules and unexpected output paths.
+
+For the full offline Playwright suite, build the [terrain reference](wasm/README.md) as well:
+
+```sh
 ./wasm/build.sh
 pnpm test
 ```
 
-`./wasm/build.sh` builds the [terrain reference](wasm/README.md) for the parity check. `pnpm test` runs the full Playwright suite offline against `../patina/data/server-26.4.jar`, or `GLOWBERRY_SERVER_JAR`. Serve [public/_headers](public/_headers) for threaded generation, or the demo falls back to the single-threaded build.
+The tests read `../patina/data/server-26.4.jar` by default. Set `GLOWBERRY_SERVER_JAR` to use a different path. The terrain reference and its manifest live in `tests/public/demo/` and only ship in the test build at `dist-test/`.
 
-## Minecraft EULA
+## Cloudflare Pages
 
-Starting `/demo/` requires accepting the [Minecraft EULA](https://aka.ms/MinecraftEULA). After consent, the browser downloads and verifies Mojang's pinned 26.4 server jar directly and caches baked data and local worlds in IndexedDB. Never commit, redistribute or serve Mojang's jar, generated data or assets.
+Build from the repository root on `main` with the v3 build image. The build needs no credentials.
+
+| Setting | Value |
+| --- | --- |
+| Build command | `pnpm install --frozen-lockfile && pnpm build` |
+| Output directory | `dist` |
+| `NODE_VERSION` | `24.22.3` |
+| `PNPM_VERSION` | `11.27.0` |
+| `SKIP_DEPENDENCY_INSTALL` | `1` |

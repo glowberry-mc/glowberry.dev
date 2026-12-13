@@ -12,7 +12,7 @@ The build needs Bash, Git, tar, patch, Node.js and Rust 1.100.1 with the `wasm32
 rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unknown
 ```
 
-By default the script reads the adjacent `../patina` checkout. Set `GLOWBERRY_CHECKOUT` to an absolute path for a different checkout. It must contain commit `b0c7c9d82db24097bf0453947868ac039a0382d9` and the vanilla Minecraft 26.4 reports produced by `cargo xtask datagen` at that revision. Set `GLOWBERRY_DATA_DIR` to use an existing generated directory elsewhere.
+By default the script reads the adjacent `../patina` checkout. Set `GLOWBERRY_CHECKOUT` to an absolute path for a different checkout. It must contain commit `c5bb1840ed2dcb1881fe4bfa966d13471d8150a9` and the vanilla Minecraft 26.4 reports produced by `cargo xtask datagen` at that revision. Set `GLOWBERRY_DATA_DIR` to use an existing generated directory elsewhere.
 
 The script extracts three crates from the pinned Git object into the ignored `wasm/stage/` directory and applies the website's terrain patch there. On WASM the patch supplies the terrain JSON from memory. On native it exposes the baked JSON for the check. Both targets use the same terrain implementation and the website's Cargo lockfile. The generated JSON and build products stay in ignored directories. After the Node.js check passes, the script writes `tests/public/demo/world.wasm`. Only the test build copies this module and its range manifest to `dist-test/demo/`.
 
@@ -39,7 +39,7 @@ The build runs `examples/reference.rs` on the host. It bakes the terrain JSON fr
 ## Browser server generation
 
 The demo uses `./wasm/server/build.sh`. It stages the pinned server with
-the terrain generator and hot paths from Glowberry #160. The threaded
+the optimised Overworld generator. The threaded
 build prepares terrain and structure starts up to five requests ahead.
 Only the server worker decorates, lights and installs chunks. A save
 includes the partial chunks it has used, never speculative results.
@@ -64,7 +64,7 @@ Glowberry revision with the website's small Rust adapter, then replays the
 three circuits against the optimised WASM. Only a passing module replaces
 `public/demo/redstone.wasm`. The inputs are the same local 26.4 build data
 as the server, with Rust stable, the wasm32-unknown-unknown target, Node
-and Binaryen. The build pins `glowberry-block-updates` at `81d26314`.
+and Binaryen. The build pins `glowberry-block-updates` at `12b99184`.
 Set `GLOWBERRY_REDSTONE_REV` to another commit or use `working` to test
 local edits in the selected checkout.
 

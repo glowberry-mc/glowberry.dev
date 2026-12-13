@@ -10,15 +10,15 @@ const updates = [
         note: 'Run Glowberry in your browser. Set level-type to flat in server.properties to start a superflat world. Existing saves keep their terrain, so use a new level-name or delete the old save under Worlds after stopping the server.',
       },
       {
-        title: 'Fabric compatibility', href: '/status/#fabric', commits: ['70a18968', '1802ff6c'],
+        title: 'Fabric compatibility', href: '/status/#fabric', commits: ['d7808ce5', '2841f0d2'],
         note: 'We ran three unmodified Fabric server mods together on 26.4. Join and leave messages, teleport requests, saved homes and harvesting matched Fabric in our tests.',
       },
       {
-        title: 'Slimes and selectors', commits: ['61a18b06', '2641302e', 'e807d131'],
+        title: 'Slimes and selectors', commits: ['518ba0a0', '611fed66', 'd4d68950'],
         note: 'Larger slimes now split when they die. The /kill command can target mobs and dropped items too. Try /kill @e[type=pig] to target just the pigs.',
       },
       {
-        title: 'How bright is a brown mushroom?', href: '/parity/#lighting', commits: ['0745df42', 'aaa68616'],
+        title: 'How bright is a brown mushroom?', href: '/parity/#lighting', commits: ['68e6cea8', '6fc3c92d'],
         note: 'One light level on its own block and zero on all six neighbours. We checked what happens when you place, move and remove light sources across a chunk boundary.',
       },
     ],
@@ -27,11 +27,11 @@ const updates = [
     date: '2026-12-11',
     entries: [
       {
-        title: 'Rust mods', href: '/extensions/', commits: ['691497ef'],
+        title: 'Rust mods', href: '/extensions/', commits: ['af68ff98'],
         note: 'You can compile Rust mods straight into Glowberry. Our first example, Timber, lets you fell a tree by sneaking and chopping one log with an axe.',
       },
       {
-        title: 'Setting up a server', href: '/start/', commits: ['a12eb2ae', '7ec97d7d'],
+        title: 'Setting up a server', href: '/start/', commits: ['e37ec8a8', '5e54f298'],
         note: 'Configure a world in server.properties. On first start, Glowberry prepares game data from the Minecraft server JAR and caches it for the next run.',
       },
     ],
@@ -40,19 +40,19 @@ const updates = [
     date: '2026-12-10',
     entries: [
       {
-        title: 'Minecraft 26.4', commits: ['63471708', '30e87dc2', 'f2ef7b7e', '3fdeea16'],
+        title: 'Minecraft 26.4', commits: ['0d63ed0a', '3a1fb02d', '52facdc3', 'edf17ceb'],
         note: 'Glowberry moved to Java Edition 26.4. Icicles grow from ice cave ceilings, water fills crevasses in the floor and Frostbite throw ice balls.',
       },
       {
-        title: 'A new name', commits: ['35df218c', '94ef4d61'],
+        title: 'A new name', commits: ['0955bf39', '44820199'],
         note: 'PatinaMC became SlabMC, then Glowberry. Both name changes landed on the same day.',
       },
       {
-        title: 'Saving between ticks', commits: ['0cc5ce83'],
+        title: 'Saving between ticks', commits: ['00dd6084'],
         note: 'Autosaves now copy changed chunks a few at a time. The save still captures the whole world at a single tick.',
       },
       {
-        title: 'Eyes of ender', href: '/status/gaps/', commits: ['96077afd'],
+        title: 'Eyes of ender', href: '/status/gaps/', commits: ['630d251b'],
         note: 'Eyes of ender point towards strongholds. With the experimental End enabled, a completed portal takes you to an obsidian platform in the void. The islands and dragon fight are still missing.',
       },
     ],
@@ -61,15 +61,15 @@ const updates = [
     date: '2026-12-08',
     entries: [
       {
-        title: 'Redstone, tick by tick', href: '/parity/#redstone', commits: ['47f3802e', '8c24906e', '93defce5'],
+        title: 'Redstone, tick by tick', href: '/parity/#redstone', commits: ['acdfdb0b', '8ed7c1d9', 'b4499030'],
         note: 'Wire, repeaters, comparators, pistons and observers now work. We record the order of block changes in vanilla so we can catch differences even within a single tick.',
       },
       {
-        title: 'Into the Nether', commits: ['8b36ae74', '9a633a64', '306fb903'],
+        title: 'Into the Nether', commits: ['eb032f01', '21bcc9a1', '5a12955d'],
         note: 'Light a portal, explore a fortress or bastion and barter with piglins.',
       },
       {
-        title: 'Village life', href: '/status/', commits: ['18d601f7', '1743841b'],
+        title: 'Village life', href: '/status/', commits: ['3e6c70d5', 'f5367e5e'],
         note: 'Villagers claim beds and job sites, trade and restock, gather at the bell and go home to sleep.',
       },
     ],
@@ -78,15 +78,15 @@ const updates = [
     date: '2026-12-07',
     entries: [
       {
-        title: 'A world to explore', commits: ['48eee600', '5a675b17', '80bbf268', 'db223af5', 'fe27d1a7'],
+        title: 'A world to explore', commits: ['b7eda5dc', 'db04c39f', '12cde302', '0b75ccbb', '99ac0037'],
         note: 'We switched to a new terrain generator and built a tool to compare saved worlds with vanilla. Shipwrecks, villages and strongholds started appearing in new chunks.',
       },
       {
-        title: 'Crafting and farming', commits: ['050355ad', 'e3e2b922', '91fdb8c9', '2a052307'],
+        title: 'Crafting and farming', commits: ['8d3fc6d2', '8100c9e7', '1f69775d', '32a01ed9'],
         note: 'Craft at a workbench, smelt items in a furnace and breed farm animals. The recipe book remembers what you’ve unlocked.',
       },
       {
-        title: 'The first WebAssembly plugin', href: '/extensions/', commits: ['508b5d8e', '5af653ad'],
+        title: 'The first WebAssembly plugin', href: '/extensions/', commits: ['3fabbb05', '2fac3824'],
         note: 'We moved /rtp out of the server and into a plugin. It sends you to a random spot in the world.',
       },
     ],
@@ -95,11 +95,11 @@ const updates = [
     date: '2026-12-06',
     entries: [
       {
-        title: 'The first connection', commits: ['f9f36d76', '5e73e358'],
+        title: 'The first connection', commits: ['ba6356bb', 'e8e23110'],
         note: 'The first build let a Java Edition 26.3 client join a flat world. Online mode followed later that day.',
       },
       {
-        title: 'The first Overworld', commits: ['b4a90493', '8ba2e849', 'c49150b2', '4d1656b0', '5df8aa0f'],
+        title: 'The first Overworld', commits: ['ac8fbf0c', '16a23ad5', 'b0a531e2', '864534c9', '677684f8'],
         note: 'By the end of the day, the server could generate caves, trees and ores, calculate block light and skylight, and save the world in Minecraft’s Anvil format.',
       },
     ],

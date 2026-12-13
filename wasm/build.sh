@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 checkout=$(cd "${GLOWBERRY_CHECKOUT:-../../patina}" && pwd)
-revision=b0c7c9d82db24097bf0453947868ac039a0382d9
+revision=c5bb1840ed2dcb1881fe4bfa966d13471d8150a9
 GLOWBERRY_DATA_DIR=$(realpath -m "${GLOWBERRY_DATA_DIR:-$checkout/data/generated}")
 export GLOWBERRY_DATA_DIR
 if [[ ! -f "$GLOWBERRY_DATA_DIR/glowberry/server_jar.json" ]]; then

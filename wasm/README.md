@@ -14,7 +14,12 @@ rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unkno
 
 By default the script reads the adjacent `../patina` checkout. Set `GLOWBERRY_CHECKOUT` to an absolute path for a different checkout. It must contain commit `b0c7c9d82db24097bf0453947868ac039a0382d9` and the vanilla Minecraft 26.4 reports produced by `cargo xtask datagen` at that revision. Set `GLOWBERRY_DATA_DIR` to use an existing generated directory elsewhere.
 
-The script extracts three crates from the pinned Git object into the ignored `wasm/stage/` directory and applies the website's terrain patch there. On WASM the patch supplies the terrain JSON from memory. On native it exposes the baked JSON for the check. Both targets use the same terrain implementation and the website's Cargo lockfile. The generated JSON and build products stay in ignored directories. After the Node.js check passes, the script writes `public/demo/world.wasm`.
+The script extracts three crates from the pinned Git object into the ignored `wasm/stage/` directory and applies the website's terrain patch there. On WASM the patch supplies the terrain JSON from memory. On native it exposes the baked JSON for the check. Both targets use the same terrain implementation and the website's Cargo lockfile. The generated JSON and build products stay in ignored directories. After the Node.js check passes, the script writes `tests/public/demo/world.wasm`. Only the test build copies this module and its range manifest to `dist-test/demo/`.
+
+The production build checks every output path against `scripts/check-dist.mjs`.
+If you built the terrain test before this change, move the old
+`public/demo/world.wasm` to `tests/public/demo/` or remove it and rebuild
+the test. The check rejects stray files even when no page links to them.
 
 ## Worker ABI
 

@@ -9,7 +9,7 @@ from zipfile import ZipFile
 
 SHA1 = "4c2bf9e253762186ec9d85a4583ace96caa2a82e"
 URL = f"https://piston-data.mojang.com/v1/objects/{SHA1}/client.jar"
-OUTPUT = Path(__file__).resolve().parents[1] / "public/demo/manifest.json"
+OUTPUT = Path(__file__).resolve().parents[1] / "tests/public/demo/manifest.json"
 KINDS = {"noise", "density_function", "material_rule", "material_condition", "biome", "noise_settings"}
 
 

@@ -30,6 +30,6 @@ cargo build --locked --release --target wasm32-unknown-unknown --lib
 module="$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/glowberry_web.wasm"
 cargo run --locked --release --example reference -- "$CARGO_TARGET_DIR/worldgen.json" > "$CARGO_TARGET_DIR/reference.txt"
 node check.mjs "$module" "$CARGO_TARGET_DIR/worldgen.json" "$CARGO_TARGET_DIR/reference.txt"
-mkdir -p ../public/demo
+mkdir -p ../tests/public/demo
 install -m 644 "$module" stage/world.wasm
-mv -f stage/world.wasm ../public/demo/world.wasm
+mv -f stage/world.wasm ../tests/public/demo/world.wasm

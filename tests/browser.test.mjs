@@ -9,7 +9,7 @@ import { chromium } from 'playwright'
 // Build a local ZIP range from the same definitions as the native reference.
 async function fixture() {
   const json = JSON.parse(await readFile('wasm/target/worldgen.json', 'utf8'))
-  const manifest = JSON.parse(await readFile('public/demo/manifest.json', 'utf8'))
+  const manifest = JSON.parse(await readFile('dist-test/demo/manifest.json', 'utf8'))
   const records = []
   let offset = 0
   manifest.files = manifest.files.map(([kind, id]) => {

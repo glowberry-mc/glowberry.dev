@@ -12,7 +12,7 @@ const modules = new Map([
 ])
 
 const files = new Set([
-  '_headers', 'index.html', 'demo/index.html', 'extensions/index.html',
+  '_headers', 'robots.txt', 'llms.txt', 'sitemap.xml', 'index.html', 'demo/index.html', 'extensions/index.html',
   'parity/index.html', 'performance/index.html', 'start/index.html',
   'status/index.html', 'status/gaps/index.html', 'updates/index.html',
   'demo/glowberry.svg', 'demo/texture.svg', 'demo/server.properties',
@@ -20,6 +20,10 @@ const files = new Set([
   'demo/jetbrains-mono-400.woff2', 'demo/jetbrainsmono-OFL.txt',
   ...modules.keys(),
 ])
+
+for (const path of files) {
+  if (path.endsWith('.html')) files.add(path.replace(/\.html$/, '.md'))
+}
 
 // Only the hash may vary in a generated asset name.
 const assets = [

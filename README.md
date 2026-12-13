@@ -64,14 +64,8 @@ pnpm test
 
 The tests read `../patina/data/server-26.4.jar` by default. Set `GLOWBERRY_SERVER_JAR` to use a different path. The terrain reference and its manifest live in `tests/public/demo/` and only ship in the test build at `dist-test/`.
 
-## Cloudflare Pages
+## Cloudflare Workers
 
-Build from the repository root on `main` with the v3 build image. The build needs no credentials.
+Cloudflare builds pull requests from the repository root with `pnpm install --frozen-lockfile && pnpm build`, then runs `npx wrangler preview`. [wrangler.jsonc](wrangler.jsonc) enables previews for `glowberry-dev` and serves the static files in `dist/`.
 
-| Setting | Value |
-| --- | --- |
-| Build command | `pnpm install --frozen-lockfile && pnpm build` |
-| Output directory | `dist` |
-| `NODE_VERSION` | `24.22.3` |
-| `PNPM_VERSION` | `11.27.0` |
-| `SKIP_DEPENDENCY_INSTALL` | `1` |
+To check the build locally without uploading anything, run `pnpm build` followed by `npx wrangler deploy --dry-run`.

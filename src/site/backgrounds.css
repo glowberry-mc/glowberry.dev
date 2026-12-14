@@ -1,14 +1,15 @@
-/* Keep the texture behind the content and off the homepage. */
-.wrap:has(.article,.guide,.compat),.console-header{
+/* Keep the texture behind the content. */
+.wrap:has(.article,div.guide,.compat,#intro),.console-header{
   position:relative;isolation:isolate;
 }
-.wrap:has(.article,.guide,.compat)::before,.console-header::after{
+.wrap:has(.article,div.guide,.compat,#intro)::before,.console-header::after{
   content:"";position:absolute;pointer-events:none;z-index:-1;inset:0;
   background:url(./art/grain.png);opacity:.066;mix-blend-mode:screen;
 }
-.wrap:has(.article,.guide,.compat)::before{
+.wrap:has(.article,div.guide,.compat,#intro)::before{
   height:clamp(540px,73vw,1120px);
-  mask-image:linear-gradient(black 62%,transparent);
+  mask-image:linear-gradient(black 62%,transparent),var(--edge-mask,linear-gradient(black,black));
+  mask-composite:intersect;
 }
 .wrap:has(.article,.extensions)::after,.cinders{
   content:"";position:absolute;z-index:-2;pointer-events:none;inset:0 0 auto;

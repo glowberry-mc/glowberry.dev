@@ -19,11 +19,12 @@ for (const part of svg.querySelectorAll<SVGGElement>('g[data-chunk]')) {
 
 let active = '-1, 1'
 let selection: string | undefined
+let level = map.closest<HTMLElement>('[data-y]')!
 const memory = () => (sizes[active] / 1024).toFixed(1) + ' KiB'
 function debug() {
   hud.querySelector('pre')!.textContent = [
     'Glowberry · Java 26.4', 'Seed 42 / Overworld', 'Chunk ' + active,
-    'Heap ≈ ' + memory(),
+    'Heap ≈ ' + memory(), 'Y ' + level.dataset.y,
   ].join('\n')
   debugKey.setAttribute('aria-expanded', String(!hud.hidden))
 }
@@ -31,6 +32,20 @@ function toggle() {
   hud.hidden = !hud.hidden
   debug()
 }
+// The level crossing the middle of the viewport is the reader's depth. It lights its
+// stretch of the shaft and feeds the debug overlay.
+function descend(to: HTMLElement) {
+  level.classList.remove('here')
+  level = to
+  level.classList.add('here')
+  debug()
+}
+const depth = new IntersectionObserver(entries => {
+  const entry = entries.find(entry => entry.isIntersecting)
+  if (entry?.target instanceof HTMLElement) descend(entry.target)
+}, {rootMargin: '-50% 0px -50% 0px'})
+for (const stop of document.querySelectorAll('[data-y]')) depth.observe(stop)
+descend(level)
 debugKey.onclick = toggle
 hud.querySelector('button')!.onclick = toggle
 document.addEventListener('keydown', e => {

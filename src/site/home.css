@@ -29,7 +29,10 @@ h1 span,#start h2 span{color:var(--a)}
 .terrain{position:absolute;top:2cqw;right:-3%;width:96%;aspect-ratio:1200/625;cursor:crosshair;isolation:isolate}
 .terrain:focus-visible{outline:none}
 .terrain:focus-visible + .caption{outline:1px solid var(--a);outline-offset:4px}
-.terrain svg,.texture{position:absolute;inset:0;height:100%;width:100%;mask-image:linear-gradient(100deg,transparent 29%,black 53%),linear-gradient(transparent,black 4%,black 69%,transparent 88%);mask-composite:intersect}
+.terrain svg,.texture{position:absolute;inset:0;height:100%;width:100%;mask-image:linear-gradient(100deg,transparent 29%,black 53%),linear-gradient(transparent,black 4%,black 69%,transparent 88%),var(--edge-mask,linear-gradient(black,black));mask-composite:intersect}
+@media(width > 1640px){
+  .wrap:has(#intro){--edge-mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+}
 .texture{background:url(/demo/texture.svg) center/100% 100%;mix-blend-mode:overlay;pointer-events:none}
 .terrain g[data-chunk]{fill:#363940;stroke:#5a5f6c;stroke-width:.75}
 .terrain .f0{fill:#0d0e10}

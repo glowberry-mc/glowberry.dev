@@ -1,5 +1,5 @@
 import heap from './art/heap.json'
-import {decorate} from './decor'
+import {plant} from './decor'
 
 const sizes: Record<string, number> = heap
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -82,9 +82,10 @@ function show(key: string) {
   debug()
 }
 
-// SVG rows are interleaved for depth sorting. Animate a single group above them,
-// leaving the original rows in place as hit targets until the copy lands.
-const lifts = new Map<string, {layer: SVGGElement; motion: Animation; decor?: SVGGElement}>()
+// SVG rows are interleaved for depth sorting. Animate a single group above them.
+// The originals stay in place, hidden and ignoring the pointer, so clicks reach the chunks
+// that show through the gap.
+const lifts = new Map<string, {layer: SVGGElement; motion: Animation; trees?: SVGGElement[]}>()
 function lift(key: string, up: boolean) {
   const rows = groups.get(key)!
   let item = lifts.get(key)
@@ -101,6 +102,7 @@ function lift(key: string, up: boolean) {
       copy.classList.remove('hot')
       layer.append(copy)
       row.style.opacity = '0'
+      row.style.pointerEvents = 'none'
     }
     overlay.after(layer)
     // Establish the resting colour before the highlight fades in.
@@ -112,19 +114,23 @@ function lift(key: string, up: boolean) {
     motion.onfinish = () => {
       if (selection === key) return
       layer.remove()
-      for (const row of rows) row.style.opacity = ''
+      for (const row of rows) {
+        row.style.opacity = ''
+        row.style.pointerEvents = ''
+      }
       lifts.delete(key)
     }
   }
   // Only the selected chunk carries its trees. They grow in as it rises and fade as it drops.
-  if (up && !item.decor) {
-    item.decor = decorate(key, rows, !reduced.matches)
-    item.layer.append(item.decor)
-  } else if (!up && item.decor) {
-    const decor = item.decor
-    item.decor = undefined
-    if (reduced.matches) decor.remove()
-    else decor.animate([{opacity: 1}, {opacity: 0}], {duration: 220, fill: 'forwards'}).onfinish = () => decor.remove()
+  if (up && !item.trees) {
+    item.trees = plant(key, [...item.layer.querySelectorAll<SVGGElement>('g[data-d]')], !reduced.matches)
+  } else if (!up && item.trees) {
+    const trees = item.trees
+    item.trees = undefined
+    for (const tree of trees) {
+      if (reduced.matches) tree.remove()
+      else tree.animate([{opacity: 1}, {opacity: 0}], {duration: 220, fill: 'forwards'}).onfinish = () => tree.remove()
+    }
   }
   item.layer.classList.toggle('hot', up || !selection)
   item.layer.style.pointerEvents = up ? 'auto' : 'none'

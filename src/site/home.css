@@ -39,6 +39,13 @@ h1 span,#start h2 span{color:var(--a)}
 .terrain .hot .f1{fill:#b95110}
 .terrain .hot .f2{fill:#f89128}
 .terrain .hot .f3{fill:#ffc475}
+.terrain .tree{pointer-events:none;stroke-width:.5}
+.terrain .canopy.t{fill:#ff9d33;stroke:#ffc370}
+.terrain .canopy.l{fill:#d9661a;stroke:#f08a32}
+.terrain .canopy.r{fill:#a8410f;stroke:#c95b1c}
+.terrain .trunk.t{fill:#8a3510;stroke:#a84a1a}
+.terrain .trunk.l{fill:#5e220a;stroke:#7a3212}
+.terrain .trunk.r{fill:#43170a;stroke:#5e220a}
 .terrain .guide{stroke:#e2a565;fill:none;stroke-dasharray:3 6;pointer-events:none}
 .pin{pointer-events:none;position:absolute;left:var(--x);top:var(--y);transform:translateX(-50%);color:#ffe0a6;font:clamp(11px,1cqw,17px) M;white-space:nowrap;text-shadow:0 1px 4px black,0 0 8px black;display:grid;justify-items:center}
 .pin:before{content:"";height:5.7cqw;width:1px;background:#ffcc84;margin-bottom:6px}

@@ -1,127 +1,69 @@
-// Decorations for a lifted hero chunk: firs, a canopy glow and glowberry specks.
-// They sit on top faces that nothing drawn in front of them covers, and the layout is
-// seeded by the chunk key, so a chunk grows the same grove every time it is lifted.
+// Real trees for a lifted hero chunk. scripts/hero-terrain.mjs packs every tree block with
+// a visible face from a pregenerated seed 42 world into trees.json; this draws one chunk's
+// blocks into its lifted copy, in the same diagonal rows as the terrain so depth holds.
+import trees from './art/trees.json'
 
-type Point = readonly [number, number]
-type Face = {top: boolean; points: Point[]}
-type Grove = {firs: {at: Point; scale: number}[]; specks: Point[]; glow: Point}
-
+const packed: Partial<Record<string, string>> = trees
 const NS = 'http://www.w3.org/2000/svg'
-const groves = new Map<string, Grove>()
 
-// The terrain art only uses absolute moves, relative lines and vertical lines.
-function faces(row: SVGGElement): Face[] {
-  const out: Face[] = []
-  for (const path of row.querySelectorAll('path')) {
-    const top = path.classList.contains('f2') || path.classList.contains('f3')
-    let points: Point[] = []
-    let x = 0
-    let y = 0
-    for (const [, command, args] of path.getAttribute('d')!.matchAll(/([MlvZ])([^MlvZ]*)/g)) {
-      const n = args.match(/-?\d*\.?\d+/g)?.map(Number) ?? []
-      if (command === 'M') {
-        [x, y] = n
-        points = [[x, y]]
-      } else if (command === 'l') {
-        for (let i = 0; i < n.length; i += 2) points.push([x += n[i], y += n[i + 1]])
-      } else if (command === 'v') {
-        for (const dy of n) points.push([x, y += dy])
-      } else out.push({top, points})
+type Block = {x: number; y: number; z: number; level: number; leaf: boolean; faces: number}
+
+function unpack(key: string): Block[] {
+  const data = packed[key]
+  if (!data) return []
+  const bytes = Uint8Array.from(atob(data), c => c.charCodeAt(0))
+  return Array.from(new Uint32Array(bytes.buffer), word => ({
+    faces: word & 7,
+    leaf: Boolean(word >> 3 & 1),
+    level: word >> 4 & 63,
+    y: (word >> 10 & 511) - 64,
+    z: word >> 19 & 15,
+    x: word >> 23 & 15,
+  }))
+}
+
+/**
+ * Adds the chunk's trees to its lifted copy and returns the new groups. Rows are the copied
+ * `g[data-d]` diagonals; each block lands in its own diagonal, grouped by height so the
+ * trees can grow from the ground up.
+ */
+export function plant(key: string, rows: SVGGElement[], animate: boolean): SVGGElement[] {
+  const [cx, cz] = key.split(',').map(Number)
+  const byRow = new Map(rows.map(row => [Number(row.dataset.d), row]))
+  const groups = new Map<string, {row: SVGGElement; level: number; paths: Map<string, string>}>()
+  for (const block of unpack(key)) {
+    const row = byRow.get(block.x + block.z)
+    if (!row) continue
+    const sx = 810 + (cx - cz + 2) * 192 + 12 * (block.x - block.z)
+    const sy = 916 + 96 * (cx + cz) - 10 * block.y + 6 * (block.x + block.z)
+    const id = block.x + block.z + ':' + block.level
+    let group = groups.get(id)
+    if (!group) groups.set(id, group = {row, level: block.level, paths: new Map()})
+    const kind = block.leaf ? 'canopy' : 'trunk'
+    const add = (face: string, d: string) => {
+      const name = kind + ' ' + face
+      group.paths.set(name, (group.paths.get(name) ?? '') + d)
+    }
+    if (block.faces & 1) add('r', `M${sx} ${sy + 12}l12 -6v10l-12 6Z`)
+    if (block.faces & 2) add('l', `M${sx} ${sy + 12}l-12 -6v10l12 6Z`)
+    if (block.faces & 4) add('t', `M${sx} ${sy}l12 6-12 6-12-6Z`)
+  }
+  const out: SVGGElement[] = []
+  for (const {row, level, paths} of [...groups.values()].sort((a, b) => a.level - b.level)) {
+    const g = document.createElementNS(NS, 'g')
+    g.classList.add('tree')
+    for (const [name, d] of paths) {
+      const path = document.createElementNS(NS, 'path')
+      path.setAttribute('class', name)
+      path.setAttribute('d', d)
+      g.append(path)
+    }
+    row.append(g)
+    out.push(g)
+    if (animate) {
+      g.animate([{opacity: 0, transform: 'translateY(8px)'}, {opacity: 1, transform: 'none'}],
+        {duration: 320, delay: 300 + level * 55, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'backwards'})
     }
   }
   return out
-}
-
-function inside([x, y]: Point, polygon: Point[]) {
-  let hit = false
-  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
-    const [xi, yi] = polygon[i]
-    const [xj, yj] = polygon[j]
-    if (yi > y !== yj > y && x < (xj - xi) * (y - yi) / (yj - yi) + xi) hit = !hit
-  }
-  return hit
-}
-
-function seeded(key: string) {
-  let h = 2166136261
-  for (const c of key) h = Math.imul(h ^ c.charCodeAt(0), 16777619)
-  return () => {
-    h = h + 0x6d2b79f5 | 0
-    let t = Math.imul(h ^ h >>> 15, 1 | h)
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t
-    return ((t ^ t >>> 14) >>> 0) / 4294967296
-  }
-}
-
-function plan(key: string, rows: SVGGElement[]): Grove {
-  const all = rows.flatMap(faces)
-  // A top diamond starts at its upper corner, so its centre is 6 units below.
-  const open = all.flatMap((face, i): Point[] => {
-    if (!face.top) return []
-    const [x, y] = face.points[0]
-    const centre: Point = [x, y + 6]
-    return all.slice(i + 1).some(later => inside(centre, later.points)) ? [] : [centre]
-  })
-  const random = seeded(key)
-  const pick = () => open[Math.floor(random() * open.length)]
-  const firs: Grove['firs'] = []
-  const count = 3 + Math.floor(random() * 3)
-  for (let tries = 0; firs.length < count && tries < 60; tries++) {
-    const at = pick()
-    if (firs.every(fir => Math.hypot(fir.at[0] - at[0], 2 * (fir.at[1] - at[1])) > 72)) {
-      firs.push({at, scale: .3 + random() * .42})
-    }
-  }
-  firs.sort((a, b) => a.at[1] - b.at[1])
-  const specks = Array.from({length: 9}, (): Point => {
-    const [x, y] = pick()
-    return [x + (random() - .5) * 20, y - 14 - random() * 70]
-  })
-  const glow: Point = firs.length
-    ? [firs.reduce((sum, fir) => sum + fir.at[0], 0) / firs.length, Math.min(...firs.map(fir => fir.at[1])) - 30]
-    : [0, 0]
-  return {firs, specks, glow}
-}
-
-/** Builds the decoration layer for a chunk; `animate` grows it in once. */
-export function decorate(key: string, rows: SVGGElement[], animate: boolean): SVGGElement {
-  let grove = groves.get(key)
-  if (!grove) groves.set(key, grove = plan(key, rows))
-  const layer = document.createElementNS(NS, 'g')
-  layer.classList.add('decor')
-  layer.setAttribute('pointer-events', 'none')
-
-  const glow = document.createElementNS(NS, 'circle')
-  glow.setAttribute('fill', 'url(#canopy)')
-  glow.setAttribute('cx', String(grove.glow[0]))
-  glow.setAttribute('cy', String(grove.glow[1]))
-  glow.setAttribute('r', '160')
-  layer.append(glow)
-  if (animate) glow.animate([{opacity: 0}, {opacity: 1}], {duration: 700, delay: 200, fill: 'backwards'})
-
-  grove.firs.forEach(({at, scale}, i) => {
-    const place = document.createElementNS(NS, 'g')
-    place.setAttribute('transform', `translate(${at[0]} ${at[1]}) scale(${scale.toFixed(2)})`)
-    const fir = document.createElementNS(NS, 'use')
-    fir.setAttribute('href', '#fir')
-    place.append(fir)
-    layer.append(place)
-    if (animate) {
-      fir.style.transformOrigin = '0 0'
-      fir.animate(
-        [{transform: 'scale(0, .2)'}, {transform: 'scale(.9, 1.08)', offset: .65}, {transform: 'scale(1)'}],
-        {duration: 640, delay: 260 + i * 110, easing: 'cubic-bezier(.22,.8,.3,1)', fill: 'backwards'},
-      )
-    }
-  })
-
-  const specks = document.createElementNS(NS, 'path')
-  specks.setAttribute('fill', '#ffdf84')
-  specks.setAttribute('d', grove.specks.map(([x, y]) => `M${x.toFixed(0)} ${y.toFixed(0)}h3v3h-3z`).join(''))
-  layer.append(specks)
-  if (animate) {
-    specks.animate([{opacity: 0, transform: 'translateY(10px)'}, {opacity: 1, transform: 'none'}],
-      {duration: 600, delay: 520 + grove.firs.length * 110, easing: 'ease-out', fill: 'backwards'})
-  }
-  return layer
 }

@@ -14,19 +14,12 @@ nav,footer{margin:0 var(--pad);gap:3cqw;font-size:clamp(12px,1.22cqw,19px);color
 .brand{font:600 clamp(17px,1.95cqw,30px) I;letter-spacing:-.055em;color:white;gap:.6em;margin-right:auto}
 .brand img{width:1.52em}
 header{position:relative;isolation:isolate}
-.intro{margin:3cqw var(--pad) 0;width:74%}
-.version{gap:1cqw;font-size:clamp(11px,1.07cqw,17px);color:#c1c1c4;margin-bottom:1.9cqw;width:max-content}
-.version i{width:6px;height:6px;background:var(--a);box-shadow:0 0 9px #ff921c99}
-.version span{border-left:1px solid #333;padding-left:1cqw}
 h1,h2{font:600 6.3cqw/1.025 I;letter-spacing:-.072em;text-wrap:balance}
 p{font:400 clamp(14px,1.48cqw,24px)/1.52 I;letter-spacing:-.022em;color:#a8a8ae;margin-top:1.45cqw;text-wrap:pretty}
-.intro p{max-width:33ch;font-size:clamp(15px,1.6cqw,25px)}
 .act{gap:2.5cqw;margin-top:2.6cqw;font-size:clamp(13px,1.26cqw,20px)}
 .go{display:inline-flex;align-items:center;gap:1.7cqw;background:var(--a);padding:.88em 1.3em;border-radius:6px;color:#170f05;font-weight:600;letter-spacing:-.03em}
 .go:hover{background:white;color:black}
-.terrain{aspect-ratio:1200/625;position:relative;margin-top:-18cqw;mask-image:linear-gradient(transparent,#000 20%,#000 87%,transparent),var(--edge-mask,linear-gradient(black,black));mask-composite:intersect}
 .caption,.footnote,.chartrow{justify-content:space-between}
-.caption{margin:-1cqw var(--pad) 2.4cqw}
 samp,small,figcaption,.footnote{font:400 clamp(10px,1.05cqw,16px)/1.45 M;color:#96969e}
 small{display:block;color:var(--a);text-transform:uppercase;letter-spacing:.06em;margin-bottom:1.7cqw}
 section{margin:0 var(--pad);border-top:1px solid var(--line);display:grid;grid-template-columns:41% 53%;gap:6%;align-items:center;padding:5.2cqw 0;position:relative}
@@ -65,13 +58,9 @@ code{font-family:M,monospace}
   .brand{gap:5px}
   footer .brand{font-size:0}
   footer .brand img{width:24px}
-  .intro{width:auto;margin-top:8cqw}
   h1{font-size:11.5cqw}
-  .version{gap:9px;margin-bottom:16px}
-  .terrain{width:130%;margin:-3cqw 0 0 -25%}
   p{margin-top:14px}
   .act{margin:22px 0 4px;gap:18px}
-  .caption{margin-bottom:18px}
   main section[id],.article section{display:flex;flex-direction:column;gap:22px;padding:32px 0;align-items:stretch}
   h2{font-size:32px}
   small{margin-bottom:12px}

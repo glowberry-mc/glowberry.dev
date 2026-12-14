@@ -55,13 +55,14 @@ function show(key: string) {
   light.setAttribute('cx', String(x))
   light.setAttribute('cy', String(y - elevation))
   pin.hidden = false
-  pin.textContent = 'CHUNK ' + key + ' · ' + memory()
+  pin.textContent = 'CHUNK ' + key
   const box = map.getBoundingClientRect()
   const pad = pin.offsetWidth / 2 + 10
-  const left = Math.max(pad, Math.min(innerWidth - pad, box.left + box.width * x / 1200))
+  const edge = map.parentElement!.getBoundingClientRect()
+  const left = Math.max(edge.left + pad, Math.min(edge.right - pad, box.left + box.width * x / 1200))
   pin.style.setProperty('--x', left - box.left + 'px')
-  pin.style.setProperty('--y', Math.max(29, Math.min(88, (y - elevation) / 6.25)) + '%')
-  meter.textContent = 'Chunk heap ≈ ' + memory()
+  pin.style.setProperty('--y', Math.max(12, Math.min(68, (y - elevation + 103) / 6.25)) + '%')
+  meter.textContent = key + '  heap≈' + memory()
   debug()
 }
 
@@ -85,7 +86,7 @@ function lift(key: string, up: boolean) {
       layer.append(copy)
       row.style.opacity = '0'
     }
-    overlay.before(layer)
+    overlay.after(layer)
     // Establish the resting colour before the highlight fades in.
     layer.getBoundingClientRect()
     const motion = layer.animate([{transform:'translateY(0)'},{transform:'translateY(-85px)'}],

@@ -53,7 +53,7 @@ for (let y = 0; y < density.length; y++) {
   <header id="intro" data-y="64">
     <div class="intro">
       <div class="version"><i></i> Java Edition 26.4 <span>MIT<span> licence</span></span><a href="/status/">Early development →</a></div>
-      <h1>A Minecraft<br/>server in<br/><span>{player.glowberry} MiB</span></h1>
+      <h1>Minecraft,<br/>in <span>megabytes.</span></h1>
       <div class="ruler">
         <svg viewBox={`0 0 ${squares * 10 - 3} 8`} preserveAspectRatio="none" aria-hidden="true">
           <path d={Array.from({length: squares - 1}, (_, i) => square(i + 1)).join('')}/>
@@ -89,8 +89,8 @@ for (let y = 0; y < density.length; y++) {
   <section id="ram" data-y="40">
     <div class="text">
       <small><b>[Y 40]</b> bench / native server</small>
-      <h2>{player.vanilla} MiB?<br/>We packed {player.glowberry}.</h2>
-      <p>Same flat world, same single player. At idle Glowberry dropped to {idle.glowberry} MiB against vanilla’s {idle.vanilla}, and it was ready for players in under a tenth of a second.</p>
+      <h2>Room to spare.</h2>
+      <p>On a flat world with one player, Glowberry used about {player.glowberry} MiB of RAM. Vanilla used {player.vanilla} MiB. At idle they used {idle.glowberry} MiB and {idle.vanilla} MiB.</p>
       <a class="more" href="/performance/">Run the benchmark →</a>
     </div>
     <div class="bench">
@@ -108,8 +108,8 @@ for (let y = 0; y < density.length; y++) {
     <div class="text">
       <div>
         <small><b>[Y 12]</b> worlds / Anvil saves</small>
-        <h2>Keep your world.</h2>
-        <p>Glowberry reads and writes standard Java Edition 26.4 saves. While it’s in early development, test on a copy.</p>
+        <h2>Bring your own world.</h2>
+        <p>Glowberry loads and saves standard 26.4 worlds directly. Test on a copy.</p>
         <a class="more" href="/status/">Check what works →</a>
       </div>
       <div class="report">
@@ -129,8 +129,8 @@ for (let y = 0; y < density.length; y++) {
     <section id="ticks">
       <div class="text">
         <small><b>[Y -16]</b> redstone / ticks 0 to 44</small>
-        <h2>Every tick counts.</h2>
-        <p>Every block update in our repeater circuit matched vanilla, in order, for all 45 ticks. Sounds are checked separately and one differed. On tick 3 our lever click came after the lamp lit. Vanilla’s came before.</p>
+        <h2>Checked tick by tick.</h2>
+        <p>Test probes run the same redstone circuits on Glowberry and vanilla and compare update order within each tick. Sounds are compared separately: on tick 3, Glowberry recorded the lever click after the lamp lit.</p>
         <a class="more" href="/parity/#redstone">Replay the circuit →</a>
       </div>
       <figure>
@@ -140,8 +140,8 @@ for (let y = 0; y < density.length; y++) {
     <section id="mods">
       <div class="text">
         <small><b>[Y -32]</b> mods / Rust + WebAssembly</small>
-        <h2>One chop. No tree.</h2>
-        <p>Sneak and chop one log with an axe. Our Timber mod fells the whole tree. Compile your own Rust mod into the server or reload a WebAssembly plugin while you play.</p>
+        <h2>Compiled mods, live plugins.</h2>
+        <p>Sneak and chop one log with an axe to fell the whole tree. That’s Timber, our example Rust mod. Rust mods compile into Glowberry. WebAssembly plugins reload without a restart.</p>
         <a class="more" href="/extensions/">Try the examples →</a>
       </div>
       <figure>
@@ -157,8 +157,8 @@ for (let y = 0; y < density.length; y++) {
   <section id="crates" data-y="-48">
     <div class="text">
       <small><b>[Y -48]</b> source / MIT licence</small>
-      <h2>Take it apart.</h2>
-      <p>Glowberry spans {crates.length} Rust crates. Go straight to the code that carves a cave, lights a block or saves a chunk.</p>
+      <h2>MIT-licensed Rust crates.</h2>
+      <p>Glowberry spans {crates.length} crates, from world generation and lighting to networking, storage and mod support.</p>
       <a class="more" href={repo + '/tree/main/crates'}>Browse on GitHub ↗</a>
     </div>
     <div class="sources">
@@ -173,8 +173,8 @@ for (let y = 0; y < density.length; y++) {
   <section id="start" data-y="-64">
     <div class="text">
       <small><b>[Y -64]</b> bedrock</small>
-      <h2>Your turn<span>.</span></h2>
-      <p>Small enough to run in a browser tab. No install. Generate a world in this one and send your first command.</p>
+      <h2>Run a test server<span>.</span></h2>
+      <p>Run Glowberry in your browser. Generate a world and try server commands.</p>
     </div>
     <div class="act">
       <a class="go" href="/demo/"><span aria-hidden="true">&gt;_</span> Open console</a>

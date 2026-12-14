@@ -11,7 +11,6 @@
 .version a{color:var(--a)}
 .version a:hover{color:white}
 .intro h1{font-size:7.2cqw;letter-spacing:-.07em;line-height:.96}
-h1 span:after{content:"";display:inline-block;width:.46em;height:.093em;background:currentColor;margin-left:.12em}
 h1 span,#start h2 span{color:var(--a)}
 /* One square per 12 MiB: the lit one is Glowberry, the whole row is vanilla. */
 .ruler{display:flex;flex-wrap:wrap;justify-content:space-between;margin-top:1.9cqw;font:clamp(11px,1cqw,16px) M}
@@ -35,7 +34,6 @@ h1 span,#start h2 span{color:var(--a)}
 .terrain g[data-chunk]{fill:#363940;stroke:#5a5f6c;stroke-width:.75}
 .terrain .f0{fill:#0d0e10}
 .terrain .f1{fill:#222329}
-.terrain .art > [data-chunk]:not(.hot) .grove{filter:grayscale(1) brightness(.45)}
 .terrain .hot :is(.f0,.f1,.f2,.f3){stroke:#ffa84c}
 .terrain .hot .f0{fill:#722a0d}
 .terrain .hot .f1{fill:#b95110}

@@ -135,6 +135,8 @@ test('homepage interactions and navigation work without starting the server', as
   assert.equal(await page.locator('.lamp.on').count(), 2)
   await page.locator('#play').click()
   await page.waitForFunction(() => document.querySelector('.ticks input').valueAsNumber < 3)
+  // Pause first: Home on a slider already at tick 0 fires no input event, so playback would keep running.
+  await page.locator('#play').click()
   await replay.press('Home')
   await replay.press('ArrowRight')
   await page.locator('#next').click()

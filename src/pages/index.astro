@@ -23,10 +23,6 @@ const crates = Object.entries({
 })
 const {player, idle} = memory
 
-// The hero ruler: one square per Glowberry's worth of RAM, so vanilla fills the row.
-const square = (i: number) => `M${i * 10} 0h7v8h-7Z`
-const squares = Math.round(player.vanilla / player.glowberry)
-
 // Memory bars share vanilla's one player figure as their scale. Startup has its own.
 const trials = [
   ...[player, idle].map(({label, glowberry, vanilla}) => ({
@@ -54,14 +50,7 @@ for (let y = 0; y < density.length; y++) {
     <div class="intro">
       <div class="version"><i></i> Java Edition 26.4 <span>MIT<span> licence</span></span><a href="/status/">Early development →</a></div>
       <h1>Minecraft,<br/>in <span>megabytes.</span></h1>
-      <div class="ruler">
-        <svg viewBox={`0 0 ${squares * 10 - 3} 8`} preserveAspectRatio="none" aria-hidden="true">
-          <path d={Array.from({length: squares - 1}, (_, i) => square(i + 1)).join('')}/>
-          <path d={square(0)}/>
-        </svg>
-        <samp>Glowberry {player.glowberry} MiB</samp><samp>Vanilla {player.vanilla} MiB</samp>
-      </div>
-      <p>Glowberry is an open source Minecraft server written in Rust. RAM measured with <a href="/performance/">one player on a flat world</a>.</p>
+      <p>Glowberry is an open source Minecraft server written in Rust. It used {player.glowberry} MiB of RAM with <a href="/performance/">one player on a flat world</a>, against {player.vanilla} MiB for vanilla.</p>
       <div class="act">
         <a class="go" href="/demo/"><span aria-hidden="true">&gt;_</span> Run in browser</a>
         <a class="build" href="/start/">Build from source <b>→</b></a>
@@ -73,7 +62,6 @@ for (let y = 0; y < density.length; y++) {
       <div class="pin" aria-hidden="true" hidden></div>
     </div>
     <div class="caption">
-      <samp><b>[Y 64]</b> Overworld <span>seed=42</span></samp>
       <samp class="meter" aria-live="polite"></samp>
       <span class="tap">Tap a chunk to lift it</span>
       <span class="keys"><kbd>← ↑ ↓ →</kbd> Move <kbd>↵</kbd> Lift</span>

@@ -3,7 +3,7 @@
 @media(width > 590px){
   .wrap:has(#intro) nav{height:6.6cqw;font-size:clamp(12px,1.12cqw,17px)}
 }
-#intro{display:grid;align-items:center;grid-template-rows:44.6cqw auto}
+#intro{position:relative;display:grid;align-items:center;grid-template-rows:44.6cqw}
 .intro{position:relative;z-index:1;margin-left:var(--pad);width:43%}
 .version{width:fit-content;white-space:nowrap;gap:1em;font:clamp(11px,1cqw,16px) M;color:#ddd;margin-bottom:1.7cqw}
 .version i{width:.55em;height:.55em;background:var(--a);box-shadow:0 0 10px #ffad4366}
@@ -12,12 +12,6 @@
 .version a:hover{color:white}
 .intro h1{font-size:7.2cqw;letter-spacing:-.07em;line-height:.96}
 h1 span,#start h2 span{color:var(--a)}
-/* One square per 12 MiB: the lit one is Glowberry, the whole row is vanilla. */
-.ruler{display:flex;flex-wrap:wrap;justify-content:space-between;margin-top:1.9cqw;font:clamp(11px,1cqw,16px) M}
-.ruler svg{width:100%;height:.62cqw;min-height:7px;margin-bottom:.75cqw;fill:#4d4d56;overflow:visible}
-.ruler path + path{fill:var(--a);filter:drop-shadow(0 0 5px #ff912e)}
-.ruler samp{font:inherit;color:#b6b6bf}
-.ruler samp:first-of-type{color:var(--a)}
 .intro p{max-width:43ch;font-size:1.45cqw;color:#bdbdc1;margin-top:1.5cqw}
 .intro p a{color:white;white-space:nowrap;border-bottom:1px dotted #a47c42}
 .intro p a:hover{color:var(--a)}
@@ -53,13 +47,12 @@ h1 span,#start h2 span{color:var(--a)}
 .pin{pointer-events:none;position:absolute;left:var(--x);top:var(--y);transform:translateX(-50%);color:#ffe0a6;font:clamp(11px,1cqw,17px) M;white-space:nowrap;text-shadow:0 1px 4px black,0 0 8px black;display:grid;justify-items:center}
 .pin:before{content:"";height:5.7cqw;width:1px;background:#ffcc84;margin-bottom:6px}
 .pin:after{content:"";width:6px;height:6px;position:absolute;top:0;background:white}
-.caption{position:relative;justify-content:start;margin:0 var(--pad);gap:1.4em;border-top:1px solid var(--line);padding:1.25em 0;font:clamp(11px,1.04cqw,17px) M;color:#a5a5ab}
-.caption samp{font:inherit;color:#d4d4d9;white-space:pre}
-.caption b,.debugKey:hover,.hud button:hover{font-weight:400;color:var(--a)}
-.caption samp span{margin-left:1em}
-.caption .meter:before{content:"[chunk] ";color:var(--a)}
+.caption{position:absolute;z-index:2;right:var(--pad);bottom:1.4cqw;gap:1.4em;font:clamp(11px,1.04cqw,17px) M;color:#6c6c74}
+/* The pin shows the chunk; the meter only announces it to screen readers. */
+.meter{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.debugKey:hover,.hud button:hover{color:var(--a)}
 .keys,.tap{margin-left:auto}
-.tap{display:none;color:#d4d4d9}
+.tap{display:none}
 .tap:before{content:"> ";color:var(--a)}
 .caption kbd{font:inherit;color:white}
 .keys kbd + kbd{margin-left:1em}
@@ -165,8 +158,6 @@ figure figcaption{pointer-events:none}
   #intro{display:block}
   .intro{margin:8cqw var(--pad) 0;width:auto}
   .intro h1{font-size:15.4cqw}
-  .ruler{margin-top:5.5cqw;font-size:clamp(10px,2.9cqw,15px)}
-  .ruler svg{margin-bottom:2cqw}
   .intro p{font-size:clamp(15px,4.2cqw,22px);margin-top:4cqw}
   .version{gap:.75em;font-size:clamp(10px,2.82cqw,15px);margin-bottom:5cqw}
   .version > :is(span,a){padding-left:.75em}
@@ -176,11 +167,8 @@ figure figcaption{pointer-events:none}
   .terrain svg,.texture{mask-image:linear-gradient(transparent,black 4%,black 74%,transparent 94%)}
   .pin:before{height:9cqw}
   .pin{font-size:clamp(11px,2.9cqw,15px)}
-  .caption{display:grid;grid-template-columns:1fr auto;gap:.5em;font-size:clamp(11px,3cqw,15px)}
-  .caption samp{grid-column:1/-1}
-  .caption samp span{margin:0}
-  .tap{grid-area:1/1;margin:0}
-  .debugKey{grid-area:1/2}
+  .caption{position:relative;right:auto;bottom:auto;margin:0 var(--pad);justify-content:space-between;font-size:clamp(11px,3cqw,15px)}
+  .tap{margin:0}
   .manifest{display:block;padding:0;font-size:clamp(12px,3.4cqw,16px)}
   .manifest a{display:grid;grid-template-columns:9.5ch 1fr auto;gap:0 .6em;padding:1em 0;font-size:inherit;border-bottom:1px solid var(--line)}
   .manifest a:last-child{border:none}

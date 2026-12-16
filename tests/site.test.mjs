@@ -51,17 +51,17 @@ test('homepage interactions and navigation work without starting the server', as
   await page.waitForFunction(() => document.getAnimations().length === 0)
   await page.locator('#mods button').press('Enter')
   assert.equal(await page.locator('#mods button').getAttribute('aria-label'), 'Regrow the tree')
-  const description = page.locator('#crate-light')
-  assert.ok(await description.isHidden())
-  await page.locator('#crates a[href$="/glowberry-light"]').hover()
-  assert.ok(await description.isVisible())
-  await page.mouse.move(0, 0)
-  await page.locator('#crates a[href$="/glowberry-features"]').focus()
-  await page.keyboard.press('Tab')
-  assert.ok(await description.isVisible())
+  assert.equal(await page.locator('.crate-description:visible').count(), 12)
+  // The level under the middle of the viewport feeds the debug overlay.
+  await page.locator('#start .go').scrollIntoViewIfNeeded()
+  await page.waitForSelector('#start.here')
+  await page.keyboard.press('F3')
+  assert.match(await page.innerText('.hud pre'), /Y -64/)
+  await page.keyboard.press('Escape')
   await page.setViewportSize({width:360,height:800})
-  for (const link of ['/start/', '/status/', '/updates/', '/demo/']) {
-    const target = link === '/start/' ? 'main .go' : 'nav a[href="' + link + '"]'
+  assert.ok(await page.locator('.tap').isVisible())
+  for (const link of ['/start/', '/performance/', '/status/', '/updates/', '/demo/']) {
+    const target = link === '/start/' ? 'main a[href="/start/"]' : 'nav a[href="' + link + '"]'
     await page.locator(target).first().click()
     await page.waitForURL('https://site.test' + link)
     assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth))
@@ -135,6 +135,8 @@ test('homepage interactions and navigation work without starting the server', as
   assert.equal(await page.locator('.lamp.on').count(), 2)
   await page.locator('#play').click()
   await page.waitForFunction(() => document.querySelector('.ticks input').valueAsNumber < 3)
+  // Pause first: Home on a slider already at tick 0 fires no input event, so playback would keep running.
+  await page.locator('#play').click()
   await replay.press('Home')
   await replay.press('ArrowRight')
   await page.locator('#next').click()

@@ -1,6 +1,5 @@
 ---
 import {memory} from '../site/benchmarks'
-import MemoryChart from '../components/MemoryChart.astro'
 import Site from '../components/Site.astro'
 import chunks from '../site/art/chunks.svg?raw'
 import caves from '../site/art/caves.svg?url'
@@ -22,81 +21,133 @@ const crates = Object.entries({
   structures: 'Places villages, ruins and other structures.',
   terrain: 'Generates Overworld and Nether terrain.',
 })
+const {player, idle} = memory
+
+// Memory bars share vanilla's one player figure as their scale. Startup has its own.
+const trials = [
+  ...[player, idle].map(({label, glowberry, vanilla}) => ({
+    label, glowberry: glowberry + ' MiB', vanilla: vanilla + ' MiB',
+    widths: [glowberry / player.vanilla, vanilla / player.vanilla],
+  })),
+  {label: 'Ready for players', glowberry: '<0.1 s', vanilla: '~10 s', widths: [.01, 1]},
+]
+
+// A ragged band of blocks, densest at the bottom. Hashing keeps every build identical.
+const columns = 96
+const density = [.14, .4, .78, 1]
+const bedrock = ['#17171a', '#202024', '#2a2a30', '#35353c'].map(fill => ({fill, d: ''}))
+for (let y = 0; y < density.length; y++) {
+  for (let x = 0; x < columns; x++) {
+    let hash = Math.imul(x + 1, 374761393) ^ Math.imul(y + 1, 668265263)
+    hash = Math.imul(hash ^ hash >>> 13, 1274126177)
+    hash = (hash ^ hash >>> 16) >>> 0
+    if (hash / 2 ** 32 < density[y]) bedrock[(hash >>> 5) % bedrock.length].d += `M${x * 10} ${y * 10}h9v9h-9Z`
+  }
+}
 ---
 <Site title="Glowberry · Minecraft Java Edition server in Rust" description="Glowberry is an open source Minecraft Java Edition server written in Rust. Try it in your browser, compare memory use with vanilla or build your own server.">
-  <header id="intro">
-    <div class="intro"><a class="version" href="/status/"><i></i> Java Edition 26.4 <span>Early development ›</span></a>
-      <h1>Minecraft, in megabytes.</h1>
-      <p>An MIT-licensed Java Edition server in Rust.</p>
-      <div class="act"><a class="go" href="/start/">Get started <b>→</b></a><a href="https://docs.glowberry.dev">Read the docs ↗</a></div>
+  <header id="intro" data-y="64">
+    <div class="intro">
+      <div class="version"><i></i> Java Edition 26.4 <span>MIT<span> licence</span></span><a href="/status/">Early development →</a></div>
+      <h1>Minecraft,<br/>in <span>megabytes.</span></h1>
+      <p>Glowberry is an open source Minecraft server written in Rust. It used {player.glowberry} MiB of RAM with <a href="/performance/">one player on a flat world</a>, against {player.vanilla} MiB for vanilla.</p>
+      <div class="act">
+        <a class="go" href="/demo/"><span aria-hidden="true">&gt;_</span> Run in browser</a>
+        <a class="build" href="/start/">Build from source <b>→</b></a>
+      </div>
     </div>
-    <div class="terrain" tabindex="0" role="group" aria-label="Seed 42. Use the arrow keys to move and Enter to raise or lower a chunk.">
+    <div class="terrain" tabindex="0" role="group" aria-label="Chunk inspector. Use the arrow keys to move and Enter to raise or lower a chunk.">
       <Fragment set:html={chunks}/>
       <div class="texture"></div>
-      <div class="pin" hidden></div>
+      <div class="pin" aria-hidden="true" hidden></div>
     </div>
-    <div class="caption"><samp><button class="debugKey" aria-label="Toggle debug information">F3</button> Seed 42 · Overworld</samp><samp class="meter" aria-live="polite"></samp></div>
+    <div class="caption">
+      <samp class="meter" aria-live="polite"></samp>
+      <span class="tap">Tap a chunk to lift it</span>
+      <span class="keys"><kbd>← ↑ ↓ →</kbd> Move <kbd>↵</kbd> Lift</span>
+      <button class="debugKey" aria-label="Toggle debug information"><kbd>F3</kbd> Debug</button>
+    </div>
   </header>
-  <section id="ram">
+  <div class="manifest" data-y="56">
+    <a href="#world"><samp>[world]</samp> Loads standard Java Edition 26.4 saves. <b>↓</b></a>
+    <a href="/parity/"><samp>[parity]</samp> Tested against vanilla, block by block and tick by tick. <b>→</b></a>
+    <a href="#mods"><samp>[mods]</samp> Rust mods, WebAssembly plugins and experimental Fabric support. <b>↓</b></a>
+    <a href="#crates"><samp>[source]</samp> MIT licensed. {crates.length} Rust crates to take apart. <b>↓</b></a>
+  </div>
+  <section id="ram" data-y="40">
     <div class="text">
-      <small>01 &nbsp; / &nbsp; Memory</small>
+      <small><b>[Y 40]</b> bench / native server</small>
       <h2>Room to spare.</h2>
-      <p>On a flat world with one player, Glowberry used about {memory.player.glowberry} MiB of RAM. Vanilla used {memory.player.vanilla} MiB.</p>
-      <a class="more" href="/performance/">How we measured it →</a>
+      <p>On a flat world with one player, Glowberry used about {player.glowberry} MiB of RAM. Vanilla used {player.vanilla} MiB. At idle they used {idle.glowberry} MiB and {idle.vanilla} MiB.</p>
+      <a class="more" href="/performance/">Run the benchmark →</a>
     </div>
-    <MemoryChart>
-      <div class="footnote"><span>Idle &nbsp; {memory.idle.glowberry} MiB</span><span>Ready in &lt;0.1 s</span></div>
-    </MemoryChart>
+    <div class="bench">
+      {trials.map(({label, glowberry, vanilla, widths}) => (
+        <div class="trial">
+          <strong>{label}</strong>
+          <div class="bar"><i style={`width:${widths[0] * 100}%`}></i></div><samp><span>Glowberry </span>{glowberry}</samp>
+          <div class="bar"><i style={`width:${widths[1] * 100}%`}></i></div><samp><span>Vanilla </span>{vanilla}</samp>
+        </div>
+      ))}
+      <div class="key"><samp>Glowberry</samp><samp>Vanilla</samp><samp>Resident memory on Linux, rounded</samp></div>
+    </div>
   </section>
-  <section id="world">
+  <section id="world" data-y="12">
     <div class="text">
-      <small>02 &nbsp; / &nbsp; Worlds</small>
-      <h2>Bring your own world.</h2>
-      <p>Glowberry loads and saves standard 26.4 worlds directly. Test on a copy.</p>
-      <a class="more" href="/status/">See what works so far →</a>
+      <div>
+        <small><b>[Y 12]</b> worlds / Anvil saves</small>
+        <h2>Bring your own world.</h2>
+        <p>Glowberry loads and saves standard 26.4 worlds directly. Test on a copy.</p>
+        <a class="more" href="/status/">Check what works →</a>
+      </div>
+      <div class="report">
+        <small>Test log / vanilla 26.4</small>
+        <a href="/parity/#terrain"><span>[terrain]</span> 884,736 block states <samp>matched</samp> <b>→</b></a>
+        <a href="/parity/#lighting"><span>[light]</span> 97,104 light readings <samp>matched</samp> <b>→</b></a>
+        <a href="/parity/"><span>[ticks]</span> 7 of 9 tick queues <samp class="miss">differed</samp> <b>→</b>
+          <em>The saved blocks matched. Updates queued for later ticks did not.</em></a>
+      </div>
     </div>
     <figure>
       <img src={caves} alt="Glowing vines in a cross-section of the Overworld" width="1440" height="552" loading="lazy"/>
       <figcaption>Seed 42 &nbsp; / &nbsp; Z 41</figcaption>
     </figure>
   </section>
-  <div class="pair">
+  <div class="pair" data-y="-16">
     <section id="ticks">
       <div class="text">
-        <small>03 &nbsp; / &nbsp; Redstone</small>
+        <small><b>[Y -16]</b> redstone / ticks 0 to 44</small>
         <h2>Checked tick by tick.</h2>
-        <p>Test probes run the same redstone circuits on Glowberry and vanilla and compare update order within each tick.</p>
-        <a class="more" href="/parity/#redstone">See the redstone tests →</a>
+        <p>Test probes run the same redstone circuits on Glowberry and vanilla and compare update order within each tick. Sounds are compared separately: on tick 3, Glowberry recorded the lever click after the lamp lit.</p>
+        <a class="more" href="/parity/#redstone">Replay the circuit →</a>
       </div>
       <figure>
-        <button aria-label="Send a redstone pulse"><Fragment set:html={signal}/></button>
+        <button aria-label="Send a redstone pulse"><Fragment set:html={signal}/><span>Send a redstone pulse</span></button>
       </figure>
     </section>
     <section id="mods">
       <div class="text">
-        <small>04 &nbsp; / &nbsp; Mods and plugins</small>
+        <small><b>[Y -32]</b> mods / Rust + WebAssembly</small>
         <h2>Compiled mods, live plugins.</h2>
-        <p>Sneak and chop one log with an axe to fell the whole tree. That’s Timber, our example Rust mod.</p>
-        <p>Rust mods compile into Glowberry. WebAssembly plugins reload without a restart.</p>
-        <a class="more" href="/extensions/">Explore the examples →</a>
-        <a class="fabric" href="/status/#fabric">
-          <small>Fabric compatibility　 /　 In development</small>
-          <p>Our compatibility layer already runs three unmodified Fabric server mods together on 26.4.</p>
-          <strong>See the list →</strong>
-        </a>
+        <p>Sneak and chop one log with an axe to fell the whole tree. That’s Timber, our example Rust mod. Rust mods compile into Glowberry. WebAssembly plugins reload without a restart.</p>
+        <a class="more" href="/extensions/">Try the examples →</a>
       </div>
       <figure>
-        <button aria-label="Fell the tree"><Fragment set:html={tree}/></button>
+        <button aria-label="Fell the tree"><Fragment set:html={tree}/><span>Fell the tree</span><span>Regrow the tree</span></button>
       </figure>
+      <a class="fabric" href="/status/#fabric">
+        <small>[fabric] experimental</small>
+        <p>Three unmodified Fabric server mods ran together on Glowberry 26.4.</p>
+        <strong>See which ones →</strong>
+      </a>
     </section>
   </div>
-  <section id="crates">
+  <section id="crates" data-y="-48">
     <div class="text">
-      <small>05 &nbsp; / &nbsp; MIT</small>
+      <small><b>[Y -48]</b> source / MIT licence</small>
       <h2>MIT-licensed Rust crates.</h2>
       <p>Glowberry spans {crates.length} crates, from world generation and lighting to networking, storage and mod support.</p>
-      <p>Overworld base terrain matches vanilla 26.4 1:1 on harness samples, block for block. Light tests compare light values and packets.</p>
-      <a class="more" href={repo + '/tree/main/crates'}>Browse crates ↗</a>
+      <a class="more" href={repo + '/tree/main/crates'}>Browse on GitHub ↗</a>
     </div>
     <div class="sources">
       {crates.map(([name,description]) => (
@@ -107,12 +158,20 @@ const crates = Object.entries({
       ))}
     </div>
   </section>
-  <section id="start">
+  <section id="start" data-y="-64">
     <div class="text">
-      <h2>Run a test server.</h2>
-      <p>Run Glowberry in your browser. Explore the Overworld and try server commands.</p>
+      <small><b>[Y -64]</b> bedrock</small>
+      <h2>Run a test server<span>.</span></h2>
+      <p>Run Glowberry in your browser. Generate a world and try server commands.</p>
     </div>
-    <div class="act"><a class="go" href="/demo/">Open console <b>→</b></a><a href="https://docs.glowberry.dev">Read the docs ↗</a></div>
+    <div class="act">
+      <a class="go" href="/demo/"><span aria-hidden="true">&gt;_</span> Open console</a>
+      <a href="/start/">Build from source →</a>
+      <a href="https://docs.glowberry.dev">Read the docs ↗</a>
+    </div>
+    <svg class="bedrock" viewBox={`0 0 ${columns * 10} ${density.length * 10}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      {bedrock.map(({fill, d}) => <path fill={fill} d={d}/>)}
+    </svg>
   </section>
   <div class="hud" hidden>
     <pre></pre><button aria-label="Close debug information">×</button>

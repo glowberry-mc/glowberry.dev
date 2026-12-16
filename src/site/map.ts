@@ -1,4 +1,5 @@
 import heap from './art/heap.json'
+import {plant} from './decor'
 
 const sizes: Record<string, number> = heap
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -19,11 +20,12 @@ for (const part of svg.querySelectorAll<SVGGElement>('g[data-chunk]')) {
 
 let active = '-1, 1'
 let selection: string | undefined
+let level = map.closest<HTMLElement>('[data-y]')!
 const memory = () => (sizes[active] / 1024).toFixed(1) + ' KiB'
 function debug() {
   hud.querySelector('pre')!.textContent = [
     'Glowberry · Java 26.4', 'Seed 42 / Overworld', 'Chunk ' + active,
-    'Heap ≈ ' + memory(),
+    'Heap ≈ ' + memory(), 'Y ' + level.dataset.y,
   ].join('\n')
   debugKey.setAttribute('aria-expanded', String(!hud.hidden))
 }
@@ -31,6 +33,20 @@ function toggle() {
   hud.hidden = !hud.hidden
   debug()
 }
+// The level crossing the middle of the viewport is the reader's depth. It lights its
+// stretch of the shaft and feeds the debug overlay.
+function descend(to: HTMLElement) {
+  level.classList.remove('here')
+  level = to
+  level.classList.add('here')
+  debug()
+}
+const depth = new IntersectionObserver(entries => {
+  const entry = entries.find(entry => entry.isIntersecting)
+  if (entry?.target instanceof HTMLElement) descend(entry.target)
+}, {rootMargin: '-50% 0px -50% 0px'})
+for (const stop of document.querySelectorAll('[data-y]')) depth.observe(stop)
+descend(level)
 debugKey.onclick = toggle
 hud.querySelector('button')!.onclick = toggle
 document.addEventListener('keydown', e => {
@@ -55,19 +71,21 @@ function show(key: string) {
   light.setAttribute('cx', String(x))
   light.setAttribute('cy', String(y - elevation))
   pin.hidden = false
-  pin.textContent = 'CHUNK ' + key + ' · ' + memory()
+  pin.textContent = 'CHUNK ' + key
   const box = map.getBoundingClientRect()
   const pad = pin.offsetWidth / 2 + 10
-  const left = Math.max(pad, Math.min(innerWidth - pad, box.left + box.width * x / 1200))
+  const edge = map.parentElement!.getBoundingClientRect()
+  const left = Math.max(edge.left + pad, Math.min(edge.right - pad, box.left + box.width * x / 1200))
   pin.style.setProperty('--x', left - box.left + 'px')
-  pin.style.setProperty('--y', Math.max(29, Math.min(88, (y - elevation) / 6.25)) + '%')
-  meter.textContent = 'Chunk heap ≈ ' + memory()
+  pin.style.setProperty('--y', Math.max(12, Math.min(68, (y - elevation + 103) / 6.25)) + '%')
+  meter.textContent = key + '  heap≈' + memory()
   debug()
 }
 
-// SVG rows are interleaved for depth sorting. Animate a single group above them,
-// leaving the original rows in place as hit targets until the copy lands.
-const lifts = new Map<string, {layer: SVGGElement; motion: Animation}>()
+// SVG rows are interleaved for depth sorting. Animate a single group above them.
+// The originals stay in place, hidden and ignoring the pointer, so clicks reach the chunks
+// that show through the gap.
+const lifts = new Map<string, {layer: SVGGElement; motion: Animation; trees?: SVGGElement[]}>()
 function lift(key: string, up: boolean) {
   const rows = groups.get(key)!
   let item = lifts.get(key)
@@ -84,8 +102,9 @@ function lift(key: string, up: boolean) {
       copy.classList.remove('hot')
       layer.append(copy)
       row.style.opacity = '0'
+      row.style.pointerEvents = 'none'
     }
-    overlay.before(layer)
+    overlay.after(layer)
     // Establish the resting colour before the highlight fades in.
     layer.getBoundingClientRect()
     const motion = layer.animate([{transform:'translateY(0)'},{transform:'translateY(-85px)'}],
@@ -95,8 +114,22 @@ function lift(key: string, up: boolean) {
     motion.onfinish = () => {
       if (selection === key) return
       layer.remove()
-      for (const row of rows) row.style.opacity = ''
+      for (const row of rows) {
+        row.style.opacity = ''
+        row.style.pointerEvents = ''
+      }
       lifts.delete(key)
+    }
+  }
+  // Only the selected chunk carries its trees. They grow in as it rises and fade as it drops.
+  if (up && !item.trees) {
+    item.trees = plant(key, [...item.layer.querySelectorAll<SVGGElement>('g[data-d]')], !reduced.matches)
+  } else if (!up && item.trees) {
+    const trees = item.trees
+    item.trees = undefined
+    for (const tree of trees) {
+      if (reduced.matches) tree.remove()
+      else tree.animate([{opacity: 1}, {opacity: 0}], {duration: 220, fill: 'forwards'}).onfinish = () => tree.remove()
     }
   }
   item.layer.classList.toggle('hot', up || !selection)

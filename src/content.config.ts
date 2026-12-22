@@ -29,7 +29,11 @@ const pulls = defineCollection({
     date: z.iso.date(),
     title: z.string().transform((title, context) => {
       const match = /^(feat|perf|fix)(?:\([^)]+\))?!?: (.+)$/.exec(title)
-      if (match) return { group: groups[match[1] as keyof typeof groups], text: match[2][0].toUpperCase() + match[2].slice(1) }
+      if (match) {
+        // The Added heading already says it.
+        const text = match[2].replace(/^add /, '')
+        return { group: groups[match[1] as keyof typeof groups], text: text[0].toUpperCase() + text.slice(1) }
+      }
       context.addIssue({ code: 'custom', message: `Not a conventional title: ${title}` })
       return z.NEVER
     }),

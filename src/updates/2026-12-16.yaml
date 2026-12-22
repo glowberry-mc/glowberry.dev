@@ -1,15 +1,11 @@
-entries:
-  - title: The Wither
-    commits: ['2bf179a4']
-    note: >-
-      Build one by hand or finish it with a dispenser. We compared its charge, skulls and blasts with vanilla.
+added:
+  - The Wither. 2bf179a4
+  - Sculk sensors. 1311bc76
+  - Adventure mode restrictions and hardcore. 574a8b1b
+  - Paintings. 55c7e66b
+  - Spawn eggs and name tags in either hand. 601fadce
+  - Skeletons that turn into strays in powder snow. cdece28e
 
-  - title: Sculk sensors
-    commits: ['1311bc76']
-    note: >-
-      Footsteps, a goat horn or a block breaking can set off a sculk sensor. Sneak past to keep it quiet.
-
-  - title: Adventure and hardcore
-    commits: ['574a8b1b']
-    note: >-
-      Adventure mode now limits which blocks each item can break or be placed on. Dying in hardcore leaves you spectating.
+fixed:
+  - Mobs and their riders didn’t bounce on slime blocks or beds. 36fdaee0
+  - Lava beside blue ice didn’t form basalt over soul soil. 3e0a732b

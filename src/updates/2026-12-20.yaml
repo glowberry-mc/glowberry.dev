@@ -1,10 +1,6 @@
-entries:
-  - title: Ocean monuments
-    commits: ['a4f19f7e']
-    note: >-
-      Guardians patrol monuments and charge a beam at swimmers. Elder guardians give you Mining Fatigue from up to 50 blocks away.
+added:
+  - Guardians and elder guardians in ocean monuments. a4f19f7e
+  - Loading of chunks converted by --forceUpgrade in vanilla 26.4. 56d8b99d
 
-  - title: Upgraded worlds
-    commits: ['56d8b99d']
-    note: >-
-      Glowberry can now finish converting the chunks that a forced upgrade in vanilla 26.4 leaves half done. Try it on a copy of your world.
+changed:
+  - Clients now receive the game rules they need, and more rules take effect. c8456dbb

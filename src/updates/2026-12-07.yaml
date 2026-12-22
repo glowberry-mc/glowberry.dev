@@ -1,16 +1,12 @@
-entries:
-  - title: A world to explore
-    commits: ['b7eda5dc', 'db04c39f', '12cde302', '0b75ccbb', '99ac0037']
-    note: >-
-      We switched to a new terrain generator and built a tool to compare saved worlds with vanilla. Shipwrecks, villages and strongholds started appearing in new chunks.
+added:
+  - Villages, shipwrecks, strongholds and other structures. 0b75ccbb 12cde302 99ac0037
+  - Crafting and smelting. 8d3fc6d2 8100c9e7
+  - The recipe book. 32a01ed9
+  - Farm animals and breeding. 1f69775d
+  - Zombies, creepers and skeletons. 8be8e309 56159f1f 916d95d2
+  - Enchanting tables, anvils and grindstones. ad4d9f3a ffe79b26
+  - WebAssembly plugins, starting with /rtp. 3fabbb05 2fac3824
+  - A tool that compares worlds with vanilla. db04c39f
 
-  - title: Crafting and farming
-    commits: ['8d3fc6d2', '8100c9e7', '1f69775d', '32a01ed9']
-    note: >-
-      Craft at a workbench, smelt items in a furnace and breed farm animals. The recipe book remembers what you’ve unlocked.
-
-  - title: The first WebAssembly plugin
-    href: /extensions/
-    commits: ['3fabbb05', '2fac3824']
-    note: >-
-      We moved /rtp out of the server and into a plugin. It sends you to a random spot in the world.
+changed:
+  - New terrain generator. b7eda5dc

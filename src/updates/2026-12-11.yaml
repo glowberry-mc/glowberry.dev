@@ -1,12 +1,6 @@
-entries:
-  - title: Rust mods
-    href: /extensions/
-    commits: ['af68ff98']
-    note: >-
-      You can compile Rust mods straight into Glowberry. Our first example, Timber, lets you fell a tree by sneaking and chopping one log with an axe.
+added:
+  - Rust mods compiled into the server, with Timber as the first example. af68ff98
+  - server.properties. e37ec8a8
 
-  - title: Setting up a server
-    href: /start/
-    commits: ['e37ec8a8', '5e54f298']
-    note: >-
-      Configure a world in server.properties. On first start, Glowberry prepares game data from the Minecraft server JAR and caches it for the next run.
+changed:
+  - Game data comes from your Minecraft server jar on first start and is cached for the next. 5e54f298

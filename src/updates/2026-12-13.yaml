@@ -1,26 +1,22 @@
-entries:
-  - title: Growing things
-    commits: ['c81139b5', '0bbe50a1', '3d10c648', '255a02ec']
-    note: >-
-      Crops need water and light. Saplings grow into full trees, bone meal works on most plants and grass spreads.
+added:
+  - Shields, spears and maces. 089644ec
+  - Potions and brewing stands. 827a21be
+  - Beds and respawn anchors. d9e87e84
+  - Fishing. 920e26d9
+  - Bees and honey. 073d077a
+  - Fire spread. a42391a4
+  - Lightning, snow layers and ice. acb65631
+  - Crops, farmland and composters. c81139b5
+  - Fruit, berries and other farm plants. 0bbe50a1
+  - Trees, giant mushrooms and huge fungi from saplings and bone meal. 3d10c648
+  - Spreading grass, vines and dripleaves. 255a02ec
+  - Growing coral, chorus, amethyst and dripstone. 6688c409
+  - Snowballs, eggs, ender pearls and wind charges. 1236250b
+  - Signs, books and lecterns. b27dcdc6
+  - Ender chests, shulker boxes and container locks. adcc743c
+  - Stonecutters, smithing tables and looms. 088b3299
+  - Dyeing, fireworks, book copying and other special recipes. e32f8bd3
 
-  - title: Faster world generation
-    href: https://docs.glowberry.dev/design/pregen-bench/
-    commits: ['fcc6c536', 'ca39bf2d', '673bd445', '4efc469d']
-    note: >-
-      We spent the day speeding up terrain, lighting and saving. Terrain uses AVX2 on processors that have it, with a new benchmark that checks the chunks stay the same.
-
-  - title: Fighting and potions
-    commits: ['089644ec', '827a21be', '1236250b']
-    note: >-
-      Shields, spears and maces work, and player attacks charge up as in vanilla. Brew potions to drink, splash or leave as a cloud. Snowballs, ender pearls and wind charges fly.
-
-  - title: Fire and lightning
-    commits: ['a42391a4', 'acb65631']
-    note: >-
-      Fire spreads through a wooden house and rain puts it out. Lightning finds the nearest rod, and snow builds up during storms.
-
-  - title: A night’s sleep
-    commits: ['d9e87e84', '920e26d9', 'b27dcdc6', '073d077a']
-    note: >-
-      Beds and respawn anchors set your spawn. You can also fish, keep bees, write on signs and sign books.
+changed:
+  - Faster terrain, using AVX2 where the processor has it. fcc6c536 ca39bf2d
+  - Faster lighting and saving for new chunks. 673bd445 4efc469d

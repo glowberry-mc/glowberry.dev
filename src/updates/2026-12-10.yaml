@@ -1,21 +1,11 @@
-entries:
-  - title: Minecraft 26.4
-    commits: ['0d63ed0a', '3a1fb02d', '52facdc3', 'edf17ceb']
-    note: >-
-      Glowberry moved to Java Edition 26.4. Icicles grow from ice cave ceilings, water fills crevasses in the floor and Frostbite throw ice balls.
+added:
+  - Minecraft 26.4, with ice caves, icicles and Frostbite. 0d63ed0a 3a1fb02d 52facdc3 edf17ceb
+  - End portals and eyes of ender. 630d251b
+  - Spiders, cave spiders and endermen. 071a8a5d bc555bb1 62995c66
+  - Hoppers. 0efd6344
+  - Cauldrons. d073669c
+  - Villager breeding. aacd4150
 
-  - title: A new name
-    commits: ['0955bf39', '44820199']
-    note: >-
-      PatinaMC became SlabMC, then Glowberry. Both name changes landed on the same day.
-
-  - title: Saving between ticks
-    commits: ['00dd6084']
-    note: >-
-      Autosaves now copy changed chunks a few at a time. The save still captures the whole world at a single tick.
-
-  - title: Eyes of ender
-    href: /status/gaps/
-    commits: ['630d251b']
-    note: >-
-      Eyes of ender point towards strongholds. With the experimental End enabled, a completed portal takes you to an obsidian platform in the void. The islands and dragon fight are still missing.
+changed:
+  - PatinaMC became SlabMC, then Glowberry. 0955bf39 44820199
+  - Autosaves copy a few chunks at a time and still capture a single tick. 00dd6084

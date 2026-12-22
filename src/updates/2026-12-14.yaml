@@ -1,25 +1,21 @@
-entries:
-  - title: The End
-    commits: ['4a781fd7']
-    note: >-
-      The experimental End now has its islands, chorus plants and crystal spikes. The dragon fight and End cities are still missing.
+added:
+  - End islands, chorus plants and crystal spikes, off by default. 4a781fd7
+  - Boats, rafts and chest boats. fc85aab2
+  - Minecarts. c0c32cce
+  - Riding, jockeys and leads. a9a10d65
+  - Elytra. bdff7287
+  - Crossbows, spectral arrows and tridents. 0baea428
+  - Maps, compasses and lodestones. 24fa53bd
+  - Advancements. c2f5d963
+  - Statistics and experience commands. cd3c6ba9
+  - Loot tables and /loot. 7ba54bc7
+  - Copper weathering and copper golems. 75866ac1
+  - Fish, squid, axolotls and tadpoles. 3370fb5d
+  - Drowned, husks, bogged and parched. d64b286c
+  - Totems of undying. 64e28997
+  - Campfires, cake, candles and other everyday blocks. 9d59ed05
 
-  - title: Boats, minecarts and leads
-    commits: ['fc85aab2', 'c0c32cce', 'a9a10d65']
-    note: >-
-      Row a boat, ride powered rails or steer a pig with a carrot on a stick. Hopper and chest carts carry items.
-
-  - title: Maps and advancements
-    commits: ['24fa53bd', 'c2f5d963']
-    note: >-
-      Maps fill in as you walk, and copies of the same map stay in step. Advancements unlock, show their toasts and survive a restart.
-
-  - title: Elytra, crossbows and tridents
-    commits: ['bdff7287', '0baea428', 'b21399c3']
-    note: >-
-      Glide with an elytra and boost with rockets. Crossbows load Multishot, a Loyalty trident comes back and Riptide works in the rain.
-
-  - title: Copper golems
-    commits: ['75866ac1', '3370fb5d']
-    note: >-
-      Copper weathers with age, and copper golems carry items from copper chests to ordinary ones. Fish, squid and axolotls arrived in the water the same day.
+changed:
+  - The remaining enchantment effects now run. b21399c3
+  - Dispensers use the behaviour set on each item. 322ac5e2
+  - Lava and water follow each dimension’s rules. ad18a0a8

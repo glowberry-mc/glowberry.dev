@@ -3,26 +3,28 @@ import Site from '../components/Site.astro'
 import { getCollection } from 'astro:content'
 
 const updates = (await getCollection('updates')).sort((a, b) => b.id.localeCompare(a.id))
+const groups = ['added', 'changed', 'fixed'] as const
 
 const format = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'})
 ---
-<Site title="Glowberry server development updates" description="Follow changes to the Glowberry Minecraft server and browser demo, with test results, feature updates and links to the source commits.">
+<Site title="Glowberry server development updates" description="What was added, changed and fixed in the Glowberry Minecraft server and browser demo each day, with links to the source commits.">
   <div class="article updates">
     <header><h1>Updates</h1></header>
     {updates.map(day => (
       <section>
         <time datetime={day.id}>{format.format(new Date(day.id))}</time>
         <div>
-          {day.data.entries.map(entry => (
+          {groups.map(group => day.data[group] && (
             <article>
-              <h2>{entry.href ? <a href={entry.href}>{entry.title} →</a> : entry.title}</h2>
-              <p>{entry.note}</p>
-              {entry.commits.length > 0 && <div class="commits">
-                {entry.commits.map(sha => (
-                  <a href={'https://github.com/Glowberry-MC/glowberry/commit/' + sha}
-                     aria-label={'View commit ' + sha + ' on GitHub'}>{sha} ↗</a>
+              <h2>{group[0].toUpperCase() + group.slice(1)}</h2>
+              <ul>
+                {day.data[group].map(line => (
+                  <li>{line.text}{line.commits.map(sha => (
+                    <Fragment> <a href={'https://github.com/glowberry-mc/glowberry/commit/' + sha}
+                       aria-label={'View commit ' + sha + ' on GitHub'}>{sha}</a></Fragment>
+                  ))}</li>
                 ))}
-              </div>}
+              </ul>
             </article>
           ))}
         </div>
@@ -32,11 +34,10 @@ const format = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', y
 </Site>
 <style>
   .updates section{grid-template-columns:23% minmax(0,1fr)}
-  time,.commits{font:clamp(12px,1.1cqw,15px)/1.6 M;color:#aaaab2}
-  .updates h2{font:600 clamp(18px,1.65cqw,26px) I;letter-spacing:-.035em}
-  .updates h2 a{color:var(--a)}
-  .updates h2 a:hover{color:white}
-  .updates section p{margin-top:.65em}
-  .commits{display:flex;flex-wrap:wrap;gap:.3em 1.2em;margin-top:.8em}
-  article+article{margin-top:2.2em}
+  time,li a{font:clamp(12px,1.1cqw,15px)/1.6 M;color:#aaaab2}
+  .updates h2{font:600 clamp(15px,1.3cqw,21px) I;color:var(--a)}
+  ul{margin:.5em 0 0;padding:0;list-style:none;font-size:clamp(15px,1.3cqw,21px);line-height:1.6}
+  li+li{margin-top:.25em}
+  li a{white-space:nowrap;margin-left:.4em}
+  article+article{margin-top:1.6em}
 </style>

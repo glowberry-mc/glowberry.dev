@@ -31,9 +31,14 @@ The build writes the site to `dist/`. It generates `sitemap.xml`, `robots.txt` a
 
 ## Updates page
 
-Each file in `src/updates/` is one day on the [updates page](https://glowberry.dev/updates/), named after its date. Add an entry with a title, a note and the server commits behind it. The build rejects a misspelt field or a bad commit id.
+The [updates page](https://glowberry.dev/updates/) is a changelog. Each file in `src/updates/` is one day, named after its date, with lines under `added`, `changed` or `fixed`:
 
-Run `pnpm updates` to list server features that have no entry yet, or `pnpm updates 2026-12-13` to look further back.
+```yaml
+added:
+  - Trial spawners, vaults and ominous trials. 78a483cb
+```
+
+End a line with a full stop and the server commits behind it. The build rejects anything else. Run `pnpm updates` to list server features that have no line yet, or `pnpm updates 2026-12-13` to look further back.
 
 ## Browser demo
 

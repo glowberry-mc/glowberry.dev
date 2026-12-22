@@ -25,13 +25,33 @@ const blocks = groups.map((group, index) => {
   }
 })
 ---
-<svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} aria-hidden="true">
+<svg overflow="visible" viewBox={`0 0 ${width} ${height}`} width={width} height={height} aria-hidden="true">
   <path d={`M${width / 2} ${base + tall - 3 * quarter}l${3 * half} ${3 * quarter}l${-3 * half} ${3 * quarter}l${-3 * half} ${-3 * quarter}Z`} fill="#0c0c0d" stroke="#333336"/>
-  {blocks.map(({ x, y, top, left, right }) => (
-    <g stroke="#000a" stroke-width=".6">
+  {blocks.map(({ x, y, top, left, right }, index) => (
+    <g class="block" style={`--i:${index}`} stroke="#000a" stroke-width=".6">
       <path fill={top} d={`M${x} ${y - quarter}l${half} ${quarter}l${-half} ${quarter}l${-half} ${-quarter}Z`}/>
       <path fill={left} d={`M${x - half} ${y}l${half} ${quarter}v${tall}l${-half} ${-quarter}Z`}/>
       <path fill={right} d={`M${x + half} ${y}l${-half} ${quarter}v${tall}l${half} ${-quarter}Z`}/>
     </g>
   ))}
 </svg>
+<style>
+  /* Blocks drop in once, when the tower first scrolls into view. */
+  .waiting .block{opacity:0}
+  .dropping .block{animation:drop .42s cubic-bezier(.3,1.35,.55,1) calc(var(--i) * 38ms) backwards}
+  @keyframes drop{from{opacity:0;transform:translateY(-70px)}35%{opacity:1}}
+</style>
+<script>
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const observer = new IntersectionObserver(entries => {
+      for (const { isIntersecting, target } of entries) if (isIntersecting) {
+        target.classList.replace('waiting', 'dropping')
+        observer.unobserve(target)
+      }
+    }, { threshold: .4 })
+    for (const tower of document.querySelectorAll('.tower svg')) {
+      tower.classList.add('waiting')
+      observer.observe(tower)
+    }
+  }
+</script>

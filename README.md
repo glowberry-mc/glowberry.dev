@@ -31,14 +31,11 @@ The build writes the site to `dist/`. It generates `sitemap.xml`, `robots.txt` a
 
 ## Updates page
 
-The [updates page](https://glowberry.dev/updates/) is a changelog. Each file in `src/updates/` is one day, named after its date, with lines under `added`, `changed` or `fixed`:
+The [updates page](https://glowberry.dev/updates/) lists the server's merged pull requests by title. `feat` goes under Added, `perf` under Changed and `fix` under Fixed. Other types stay off the page.
 
-```yaml
-added:
-  - Trial spawners, vaults and ominous trials. 78a483cb
-```
+A [daily workflow](.github/workflows/updates.yml) saves the titles to `src/pull-requests.json`. Run `pnpm updates` to do it now. To reword a line, retitle its pull request on GitHub.
 
-End a line with a full stop and the server commits behind it. The build rejects anything else. Run `pnpm updates` to list server features that have no line yet, or `pnpm updates 2026-12-13` to look further back.
+The days before 13 December 2026 came before pull requests, so their lines are written by hand in `src/updates/`.
 
 ## Browser demo
 

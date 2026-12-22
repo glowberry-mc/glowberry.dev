@@ -2,26 +2,39 @@
 import Site from '../components/Site.astro'
 import { getCollection } from 'astro:content'
 
-const updates = (await getCollection('updates')).sort((a, b) => b.id.localeCompare(a.id))
 const groups = ['added', 'changed', 'fixed'] as const
+const repo = 'https://github.com/glowberry-mc/glowberry'
+
+const written = (await getCollection('updates')).flatMap(day => groups.flatMap(group =>
+  day.data[group].map(({ text, commits }) => ({
+    date: day.id,
+    group,
+    text,
+    links: commits.map(sha => ({ href: `${repo}/commit/${sha}`, text: sha, label: `View commit ${sha} on GitHub` })),
+  }))))
+const merged = (await getCollection('pulls')).map(({ id, data }) => ({
+  date: data.date,
+  ...data.title,
+  links: [{ href: `${repo}/pull/${id}`, text: `#${id}`, label: `View pull request ${id} on GitHub` }],
+}))
+const days = [...Map.groupBy([...written, ...merged], line => line.date)].sort(([a], [b]) => b.localeCompare(a))
 
 const format = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'})
 ---
-<Site title="Glowberry server development updates" description="What was added, changed and fixed in the Glowberry Minecraft server and browser demo each day, with links to the source commits.">
+<Site title="Glowberry server development updates" description="What was added, changed and fixed in the Glowberry Minecraft server and browser demo each day, with links to the source.">
   <div class="article updates">
     <header><h1>Updates</h1></header>
-    {updates.map(day => (
+    {days.map(([date, lines]) => (
       <section>
-        <time datetime={day.id}>{format.format(new Date(day.id))}</time>
+        <time datetime={date}>{format.format(new Date(date))}</time>
         <div>
-          {groups.map(group => day.data[group] && (
+          {groups.filter(group => lines.some(line => line.group === group)).map(group => (
             <article>
               <h2>{group[0].toUpperCase() + group.slice(1)}</h2>
               <ul>
-                {day.data[group].map(line => (
-                  <li>{line.text}{line.commits.map(sha => (
-                    <Fragment> <a href={'https://github.com/glowberry-mc/glowberry/commit/' + sha}
-                       aria-label={'View commit ' + sha + ' on GitHub'}>{sha}</a></Fragment>
+                {lines.filter(line => line.group === group).map(line => (
+                  <li>{line.text}{line.links.map(link => (
+                    <Fragment> <a href={link.href} aria-label={link.label}>{link.text}</a></Fragment>
                   ))}</li>
                 ))}
               </ul>

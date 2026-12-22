@@ -1,9 +1,0 @@
-added:
-  - RCON. dd05d70f
-  - Query. e3139303
-  - The management server, over JSON-RPC and WebSocket. 122c27f9
-
-fixed:
-  - Players and mobs found air in the top ninth of deep water. ef18f4ec
-  - Bans that vanilla saved without a reason were lost. 35643c34
-  - Bees gave up their attack when hit again. 36bc00bd

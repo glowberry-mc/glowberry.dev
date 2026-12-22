@@ -6,7 +6,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "check": "tsc --noEmit",
-    "updates": "node scripts/missing-updates.mjs",
+    "updates": "node scripts/pull-requests.mjs",
     "test": "astro build && astro build --config tests/astro.config.mjs && node --test tests/*.test.mjs"
   },
   "dependencies": {

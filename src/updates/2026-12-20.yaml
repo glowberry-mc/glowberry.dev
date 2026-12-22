@@ -1,6 +1,0 @@
-added:
-  - Guardians and elder guardians in ocean monuments. a4f19f7e
-  - Loading of chunks converted by --forceUpgrade in vanilla 26.4. 56d8b99d
-
-changed:
-  - Clients now receive the game rules they need, and more rules take effect. c8456dbb

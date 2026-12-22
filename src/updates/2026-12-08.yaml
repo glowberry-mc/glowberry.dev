@@ -1,0 +1,10 @@
+added:
+  - Redstone wire, torches, repeaters and comparators. 8ed7c1d9
+  - Pistons and observers. b4499030
+  - TNT, rails, dispensers and droppers. 5011bb08 b9ea17de 255714d8
+  - A probe that records the order of vanilla’s redstone updates. acdfdb0b
+  - The Nether, with portals, fortresses and bastions. eb032f01 21bcc9a1
+  - Piglin bartering. 5a12955d
+  - Blazes, wither skeletons, magma cubes, ghasts and striders. b00122d5 6af49017 1b7553ac 07d3b7d5 018dec1e
+  - Villagers, with trading and a daily schedule. 3e6c70d5 f5367e5e
+  - Natural mob spawning. d80653cb

@@ -1,0 +1,6 @@
+added:
+  - The browser demo. d2062fc5
+  - Early support for some Fabric server mods. d7808ce5 2841f0d2
+  - Slimes. 518ba0a0
+  - /kill for mobs and dropped items. 611fed66 d4d68950
+  - Checks that placing, moving and removing lights matches vanilla. 68e6cea8 6fc3c92d

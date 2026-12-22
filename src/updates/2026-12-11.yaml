@@ -1,0 +1,6 @@
+added:
+  - Rust mods compiled into the server, with Timber as the first example. af68ff98
+  - server.properties. e37ec8a8
+
+changed:
+  - Game data comes from your Minecraft server jar on first start and is cached for the next. 5e54f298

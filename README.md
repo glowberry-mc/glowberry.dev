@@ -29,6 +29,14 @@ node --test tests/output.test.mjs tests/site.test.mjs
 
 The build writes the site to `dist/`. It generates `sitemap.xml`, `robots.txt` and an index for agents at `llms.txt` from the same pages. Each page has a Markdown copy alongside it, so the setup commands, benchmark results and compatibility notes stay in sync with the HTML.
 
+## Updates page
+
+The [updates page](https://glowberry.dev/updates/) lists the server's merged pull requests by title. `feat` goes under Added, `perf` under Changed and `fix` under Fixed. Other types stay off the page.
+
+A [daily workflow](.github/workflows/updates.yml) saves the titles to `src/pull-requests.json`. Run `pnpm updates` to do it now. To reword a line, retitle its pull request on GitHub.
+
+The days before 13 December 2026 came before pull requests, so their lines are written by hand in `src/updates/`.
+
 ## Browser demo
 
 Glowberry runs locally in your browser. On first start, after you accept the [Minecraft EULA](https://aka.ms/MinecraftEULA), the browser downloads the 26.4 server jar directly from Mojang and verifies it. It caches the baked game data and saves your worlds in IndexedDB.

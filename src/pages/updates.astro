@@ -1,144 +1,91 @@
 ---
 import Site from '../components/Site.astro'
+import Tower from '../components/Tower.astro'
+import { getCollection } from 'astro:content'
 
-const updates = [
-  {
-    date: '2026-12-12',
-    entries: [
-      {
-        title: 'Browser demo', href: '/demo/', commits: [],
-        note: 'Run Glowberry in your browser. Set level-type to flat in server.properties to start a superflat world. Existing saves keep their terrain, so use a new level-name or delete the old save under Worlds after stopping the server.',
-      },
-      {
-        title: 'Fabric compatibility', href: '/status/#fabric', commits: ['d7808ce5', '2841f0d2'],
-        note: 'We ran three unmodified Fabric server mods together on 26.4. Join and leave messages, teleport requests, saved homes and harvesting matched Fabric in our tests.',
-      },
-      {
-        title: 'Slimes and selectors', commits: ['518ba0a0', '611fed66', 'd4d68950'],
-        note: 'Larger slimes now split when they die. The /kill command can target mobs and dropped items too. Try /kill @e[type=pig] to target just the pigs.',
-      },
-      {
-        title: 'How bright is a brown mushroom?', href: '/parity/#lighting', commits: ['68e6cea8', '6fc3c92d'],
-        note: 'One light level on its own block and zero on all six neighbours. We checked what happens when you place, move and remove light sources across a chunk boundary.',
-      },
-    ],
-  },
-  {
-    date: '2026-12-11',
-    entries: [
-      {
-        title: 'Rust mods', href: '/extensions/', commits: ['af68ff98'],
-        note: 'You can compile Rust mods straight into Glowberry. Our first example, Timber, lets you fell a tree by sneaking and chopping one log with an axe.',
-      },
-      {
-        title: 'Setting up a server', href: '/start/', commits: ['e37ec8a8', '5e54f298'],
-        note: 'Configure a world in server.properties. On first start, Glowberry prepares game data from the Minecraft server JAR and caches it for the next run.',
-      },
-    ],
-  },
-  {
-    date: '2026-12-10',
-    entries: [
-      {
-        title: 'Minecraft 26.4', commits: ['0d63ed0a', '3a1fb02d', '52facdc3', 'edf17ceb'],
-        note: 'Glowberry moved to Java Edition 26.4. Icicles grow from ice cave ceilings, water fills crevasses in the floor and Frostbite throw ice balls.',
-      },
-      {
-        title: 'A new name', commits: ['0955bf39', '44820199'],
-        note: 'PatinaMC became SlabMC, then Glowberry. Both name changes landed on the same day.',
-      },
-      {
-        title: 'Saving between ticks', commits: ['00dd6084'],
-        note: 'Autosaves now copy changed chunks a few at a time. The save still captures the whole world at a single tick.',
-      },
-      {
-        title: 'Eyes of ender', href: '/status/gaps/', commits: ['630d251b'],
-        note: 'Eyes of ender point towards strongholds. With the experimental End enabled, a completed portal takes you to an obsidian platform in the void. The islands and dragon fight are still missing.',
-      },
-    ],
-  },
-  {
-    date: '2026-12-08',
-    entries: [
-      {
-        title: 'Redstone, tick by tick', href: '/parity/#redstone', commits: ['acdfdb0b', '8ed7c1d9', 'b4499030'],
-        note: 'Wire, repeaters, comparators, pistons and observers now work. We record the order of block changes in vanilla so we can catch differences even within a single tick.',
-      },
-      {
-        title: 'Into the Nether', commits: ['eb032f01', '21bcc9a1', '5a12955d'],
-        note: 'Light a portal, explore a fortress or bastion and barter with piglins.',
-      },
-      {
-        title: 'Village life', href: '/status/', commits: ['3e6c70d5', 'f5367e5e'],
-        note: 'Villagers claim beds and job sites, trade and restock, gather at the bell and go home to sleep.',
-      },
-    ],
-  },
-  {
-    date: '2026-12-07',
-    entries: [
-      {
-        title: 'A world to explore', commits: ['b7eda5dc', 'db04c39f', '12cde302', '0b75ccbb', '99ac0037'],
-        note: 'We switched to a new terrain generator and built a tool to compare saved worlds with vanilla. Shipwrecks, villages and strongholds started appearing in new chunks.',
-      },
-      {
-        title: 'Crafting and farming', commits: ['8d3fc6d2', '8100c9e7', '1f69775d', '32a01ed9'],
-        note: 'Craft at a workbench, smelt items in a furnace and breed farm animals. The recipe book remembers what you’ve unlocked.',
-      },
-      {
-        title: 'The first WebAssembly plugin', href: '/extensions/', commits: ['3fabbb05', '2fac3824'],
-        note: 'We moved /rtp out of the server and into a plugin. It sends you to a random spot in the world.',
-      },
-    ],
-  },
-  {
-    date: '2026-12-06',
-    entries: [
-      {
-        title: 'The first connection', commits: ['ba6356bb', 'e8e23110'],
-        note: 'The first build let a Java Edition 26.3 client join a flat world. Online mode followed later that day.',
-      },
-      {
-        title: 'The first Overworld', commits: ['ac8fbf0c', '16a23ad5', 'b0a531e2', '864534c9', '677684f8'],
-        note: 'By the end of the day, the server could generate caves, trees and ores, calculate block light and skylight, and save the world in Minecraft’s Anvil format.',
-      },
-    ],
-  },
-]
+const groups = ['added', 'changed', 'fixed'] as const
+const repo = 'https://github.com/glowberry-mc/glowberry'
 
-const format = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'})
+const written = (await getCollection('updates')).flatMap(day => groups.flatMap(group =>
+  day.data[group].map(({ text, commits }) => ({
+    date: day.id,
+    group,
+    text,
+    links: commits.map(sha => ({ href: `${repo}/commit/${sha}`, text: sha, label: `View commit ${sha} on GitHub` })),
+  }))))
+const merged = (await getCollection('pulls')).map(({ id, data }) => ({
+  date: data.date,
+  ...data.title,
+  links: [{ href: `${repo}/pull/${id}`, text: `#${id}`, label: `View pull request ${id} on GitHub` }],
+}))
+const lines = [...written, ...merged]
+const days = [...Map.groupBy(lines, line => line.date)]
+  .sort(([a], [b]) => b.localeCompare(a))
+  .map(([date, lines]) => ({ date, lines: groups.flatMap(group => lines.filter(line => line.group === group)) }))
+const lastPrivateDay = days.find(day => day.date < '2026-12-13')
+
+
+const format = (date: string, month: 'short' | 'long') =>
+  new Intl.DateTimeFormat('en-GB', { day: 'numeric', month, timeZone: 'UTC' }).format(new Date(date))
 ---
-<Site title="Glowberry server development updates" description="Follow changes to the Glowberry Minecraft server and browser demo, with test results, feature updates and links to the source commits.">
-  <div class="article updates">
-    <header><h1>Updates</h1></header>
-    {updates.map(day => (
+<Site title="Glowberry server development updates" description="What was added, changed and fixed in the Glowberry Minecraft server and browser demo each day, with links to the source.">
+  <header>
+    <h1>Updates</h1>
+    <samp>{lines.length} changes since {format(days.at(-1)!.date, 'short')}</samp>
+  </header>
+  {days.map(day => (
+    <>
+      {day === lastPrivateDay && <p class="public">13 Dec. Glowberry goes public, and commits become pull requests.</p>}
       <section>
-        <time datetime={day.date}>{format.format(new Date(day.date))}</time>
+        <div class="tower"><Tower groups={day.lines.map(line => line.group)}/></div>
         <div>
-          {day.entries.map(entry => (
-            <article>
-              <h2>{entry.href ? <a href={entry.href}>{entry.title} →</a> : entry.title}</h2>
-              <p>{entry.note}</p>
-              {entry.commits.length > 0 && <div class="commits">
-                {entry.commits.map(sha => (
-                  <a href={'https://github.com/Glowberry-MC/glowberry/commit/' + sha}
-                     aria-label={'View commit ' + sha + ' on GitHub'}>{sha} ↗</a>
-                ))}
-              </div>}
-            </article>
-          ))}
+          <h2>
+            <time datetime={day.date}>{format(day.date, 'long')}</time>
+            <samp>{day.lines.length} {day.lines.length === 1 ? 'change' : 'changes'}</samp>
+          </h2>
+          <ul>
+            {day.lines.map(line => (
+              <li class={line.group}>
+                <i><span>{line.group}</span></i>
+                <span>{line.text}</span>
+                <span class="links">{line.links.map(link => <a href={link.href} aria-label={link.label}>{link.text}</a>)}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
-    ))}
-  </div>
+    </>
+  ))}
 </Site>
 <style>
-  .updates section{grid-template-columns:23% minmax(0,1fr)}
-  time,.commits{font:clamp(12px,1.1cqw,15px)/1.6 M;color:#aaaab2}
-  .updates h2{font:600 clamp(18px,1.65cqw,26px) I;letter-spacing:-.035em}
-  .updates h2 a{color:var(--a)}
-  .updates h2 a:hover{color:white}
-  .updates section p{margin-top:.65em}
-  .commits{display:flex;flex-wrap:wrap;gap:.3em 1.2em;margin-top:.8em}
-  article+article{margin-top:2.2em}
+  header{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:0 var(--pad);padding:4cqw 0 3.4cqw;border-top:1px solid var(--line)}
+  h1{font-size:clamp(44px,6.3cqw,104px)}
+  samp{color:var(--a);letter-spacing:0}
+  header samp{text-transform:uppercase;letter-spacing:.06em}
+  section{grid-template-columns:27% minmax(0,1fr);gap:0;align-items:start;padding:2.2cqw 0}
+  .tower{align-self:stretch;display:flex;align-items:end;justify-content:center;padding-right:16%}
+  .tower :global(svg){display:block}
+  h2{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:.7cqw;font-size:clamp(28px,3.4cqw,54px);letter-spacing:-.055em}
+  ul{margin:0;padding:0;list-style:none}
+  li{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:1cqw;align-items:center;min-height:clamp(36px,2.95cqw,46px);border-top:1px solid #161617;font-size:clamp(14px,1.22cqw,19px);line-height:1.35;letter-spacing:-.015em}
+  .added{--c:#ff9f3a}
+  .changed{--c:#ffe3ba}
+  .fixed{--c:#96969e}
+  i{font:clamp(11px,.98cqw,15px) M;color:var(--c)}
+  .links{display:flex;gap:.6em;font:clamp(11px,.95cqw,14px) M;color:#96969e;white-space:nowrap}
+  .public{display:flex;align-items:center;gap:1.4cqw;margin:0 var(--pad);padding:2.4cqw 0;border-top:1px solid var(--line);font:clamp(13px,1.2cqw,18px) M;letter-spacing:0;color:var(--a)}
+  .public::before{content:'';flex:none;width:9px;height:9px;border-radius:50%;background:var(--a)}
+  .public::after{content:'';flex:1;border-top:1px dashed var(--a)}
+  @media(max-width:750px){
+    header{padding:28px 0}
+    section{grid-template-columns:62px minmax(0,1fr);gap:14px;padding:22px 0}
+    .tower{padding:0;align-items:start}
+    .tower :global(svg){width:62px;height:auto}
+    li{grid-template-columns:8px minmax(0,1fr) auto;gap:9px;padding:7px 0}
+    i{width:7px;height:7px;background:var(--c)}
+    i span{display:block;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    .links{flex-direction:column;gap:0}
+    .public{align-items:baseline;gap:12px;padding:22px 0;line-height:1.5}
+    .public::after{display:none}
+  }
 </style>

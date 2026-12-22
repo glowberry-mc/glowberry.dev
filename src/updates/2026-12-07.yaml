@@ -1,0 +1,12 @@
+added:
+  - Villages, shipwrecks, strongholds and other structures. 0b75ccbb 12cde302 99ac0037
+  - Crafting and smelting. 8d3fc6d2 8100c9e7
+  - The recipe book. 32a01ed9
+  - Farm animals and breeding. 1f69775d
+  - Zombies, creepers and skeletons. 8be8e309 56159f1f 916d95d2
+  - Enchanting tables, anvils and grindstones. ad4d9f3a ffe79b26
+  - WebAssembly plugins, starting with /rtp. 3fabbb05 2fac3824
+  - A tool that compares worlds with vanilla. db04c39f
+
+changed:
+  - New terrain generator. b7eda5dc

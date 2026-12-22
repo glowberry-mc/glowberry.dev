@@ -1,0 +1,11 @@
+added:
+  - Minecraft 26.4, with ice caves, icicles and Frostbite. 0d63ed0a 3a1fb02d 52facdc3 edf17ceb
+  - End portals and eyes of ender. 630d251b
+  - Spiders, cave spiders and endermen. 071a8a5d bc555bb1 62995c66
+  - Hoppers. 0efd6344
+  - Cauldrons. d073669c
+  - Villager breeding. aacd4150
+
+changed:
+  - PatinaMC became SlabMC, then Glowberry. 0955bf39 44820199
+  - Autosaves copy a few chunks at a time and still capture a single tick. 00dd6084

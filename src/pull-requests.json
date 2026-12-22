@@ -1,5 +1,7 @@
 [
+  {"id":"289","date":"2026-12-22","title":"fix(server): keep the ops, whitelist and ban lists when one entry is bad"},
   {"id":"286","date":"2026-12-22","title":"fix(server): treat deep water and lava as full blocks"},
+  {"id":"282","date":"2026-12-22","title":"feat(server): add frogs, turtles, dolphins and nautiluses"},
   {"id":"277","date":"2026-12-22","title":"feat(server): add RCON, Query and the management server"},
   {"id":"275","date":"2026-12-22","title":"feat(server): add trial spawners, vaults and breezes"},
   {"id":"271","date":"2026-12-22","title":"feat(server): add /forceload, /locate and /spreadplayers"},

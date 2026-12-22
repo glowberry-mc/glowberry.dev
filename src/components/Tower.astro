@@ -1,0 +1,37 @@
+---
+// A day's changes as blocks on a floor tile, four to a layer, in the order given.
+interface Props { groups: ('added' | 'changed' | 'fixed')[] }
+const { groups } = Astro.props
+
+const colours = {
+  added: { top: '#ffb65b', left: '#c96a1c', right: '#8a3f12' },
+  changed: { top: '#ffe3ba', left: '#c9a57a', right: '#8d7050' },
+  fixed: { top: '#77777f', left: '#4a4a51', right: '#303036' },
+}
+const half = 26
+const quarter = half / 2
+const tall = 28
+const corners = [[0, -1], [-1, 0], [1, 0], [0, 1]]
+const width = 6 * half
+const base = 32 + (Math.ceil(groups.length / 4) - 1) * tall
+const height = base + tall + 57
+
+const blocks = groups.map((group, index) => {
+  const [across, down] = corners[index % 4]
+  return {
+    ...colours[group],
+    x: width / 2 + across * half,
+    y: base + down * quarter - Math.floor(index / 4) * tall,
+  }
+})
+---
+<svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} aria-hidden="true">
+  <path d={`M${width / 2} ${base + tall - 3 * quarter}l${3 * half} ${3 * quarter}l${-3 * half} ${3 * quarter}l${-3 * half} ${-3 * quarter}Z`} fill="#0c0c0d" stroke="#333336"/>
+  {blocks.map(({ x, y, top, left, right }) => (
+    <g stroke="#000a" stroke-width=".6">
+      <path fill={top} d={`M${x} ${y - quarter}l${half} ${quarter}l${-half} ${quarter}l${-half} ${-quarter}Z`}/>
+      <path fill={left} d={`M${x - half} ${y}l${half} ${quarter}v${tall}l${-half} ${-quarter}Z`}/>
+      <path fill={right} d={`M${x + half} ${y}l${-half} ${quarter}v${tall}l${half} ${-quarter}Z`}/>
+    </g>
+  ))}
+</svg>

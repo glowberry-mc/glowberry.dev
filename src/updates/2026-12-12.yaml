@@ -1,0 +1,22 @@
+entries:
+  - title: Browser demo
+    href: /demo/
+    note: >-
+      Run Glowberry in your browser. Set level-type to flat in server.properties to start a superflat world. Existing saves keep their terrain, so use a new level-name or delete the old save under Worlds after stopping the server.
+
+  - title: Fabric compatibility
+    href: /status/#fabric
+    commits: ['d7808ce5', '2841f0d2']
+    note: >-
+      We ran three unmodified Fabric server mods together on 26.4. Join and leave messages, teleport requests, saved homes and harvesting matched Fabric in our tests.
+
+  - title: Slimes and selectors
+    commits: ['518ba0a0', '611fed66', 'd4d68950']
+    note: >-
+      Larger slimes now split when they die. The /kill command can target mobs and dropped items too. Try /kill @e[type=pig] to target just the pigs.
+
+  - title: "How bright is a brown mushroom?"
+    href: /parity/#lighting
+    commits: ['68e6cea8', '6fc3c92d']
+    note: >-
+      One light level on its own block and zero on all six neighbours. We checked what happens when you place, move and remove light sources across a chunk boundary.

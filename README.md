@@ -29,6 +29,12 @@ node --test tests/output.test.mjs tests/site.test.mjs
 
 The build writes the site to `dist/`. It generates `sitemap.xml`, `robots.txt` and an index for agents at `llms.txt` from the same pages. Each page has a Markdown copy alongside it, so the setup commands, benchmark results and compatibility notes stay in sync with the HTML.
 
+## Updates page
+
+Each file in `src/updates/` is one day on the [updates page](https://glowberry.dev/updates/), named after its date. Add an entry with a title, a note and the server commits behind it. The build rejects a misspelt field or a bad commit id.
+
+Run `pnpm updates` to list server features that have no entry yet, or `pnpm updates 2026-12-13` to look further back.
+
 ## Browser demo
 
 Glowberry runs locally in your browser. On first start, after you accept the [Minecraft EULA](https://aka.ms/MinecraftEULA), the browser downloads the 26.4 server jar directly from Mojang and verifies it. It caches the baked game data and saves your worlds in IndexedDB.

@@ -1,0 +1,10 @@
+entries:
+  - title: The first connection
+    commits: ['ba6356bb', 'e8e23110']
+    note: >-
+      The first build let a Java Edition 26.3 client join a flat world. Online mode followed later that day.
+
+  - title: The first Overworld
+    commits: ['ac8fbf0c', '16a23ad5', 'b0a531e2', '864534c9', '677684f8']
+    note: >-
+      By the end of the day, the server could generate caves, trees and ores, calculate block light and skylight, and save the world in Minecraft’s Anvil format.

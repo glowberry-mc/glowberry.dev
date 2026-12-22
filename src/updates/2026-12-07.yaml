@@ -1,0 +1,16 @@
+entries:
+  - title: A world to explore
+    commits: ['b7eda5dc', 'db04c39f', '12cde302', '0b75ccbb', '99ac0037']
+    note: >-
+      We switched to a new terrain generator and built a tool to compare saved worlds with vanilla. Shipwrecks, villages and strongholds started appearing in new chunks.
+
+  - title: Crafting and farming
+    commits: ['8d3fc6d2', '8100c9e7', '1f69775d', '32a01ed9']
+    note: >-
+      Craft at a workbench, smelt items in a furnace and breed farm animals. The recipe book remembers what you’ve unlocked.
+
+  - title: The first WebAssembly plugin
+    href: /extensions/
+    commits: ['3fabbb05', '2fac3824']
+    note: >-
+      We moved /rtp out of the server and into a plugin. It sends you to a random spot in the world.

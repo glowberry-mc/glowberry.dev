@@ -1,0 +1,25 @@
+entries:
+  - title: The End
+    commits: ['4a781fd7']
+    note: >-
+      The experimental End now has its islands, chorus plants and crystal spikes. The dragon fight and End cities are still missing.
+
+  - title: Boats, minecarts and leads
+    commits: ['fc85aab2', 'c0c32cce', 'a9a10d65']
+    note: >-
+      Row a boat, ride powered rails or steer a pig with a carrot on a stick. Hopper and chest carts carry items.
+
+  - title: Maps and advancements
+    commits: ['24fa53bd', 'c2f5d963']
+    note: >-
+      Maps fill in as you walk, and copies of the same map stay in step. Advancements unlock, show their toasts and survive a restart.
+
+  - title: Elytra, crossbows and tridents
+    commits: ['bdff7287', '0baea428', 'b21399c3']
+    note: >-
+      Glide with an elytra and boost with rockets. Crossbows load Multishot, a Loyalty trident comes back and Riptide works in the rain.
+
+  - title: Copper golems
+    commits: ['75866ac1', '3370fb5d']
+    note: >-
+      Copper weathers with age, and copper golems carry items from copper chests to ordinary ones. Fish, squid and axolotls arrived in the water the same day.

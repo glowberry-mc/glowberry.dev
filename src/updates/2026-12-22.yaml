@@ -1,0 +1,6 @@
+entries:
+  - title: Remote administration
+    href: https://docs.glowberry.dev/design/running/#remote-administration
+    commits: ['dd05d70f', 'e3139303', '122c27f9']
+    note: >-
+      Run console commands over RCON, answer server lists with Query or connect a panel to the management server. All three are off until you turn them on in server.properties.

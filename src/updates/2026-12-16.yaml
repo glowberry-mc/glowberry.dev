@@ -1,0 +1,15 @@
+entries:
+  - title: The Wither
+    commits: ['2bf179a4']
+    note: >-
+      Build one by hand or finish it with a dispenser. We compared its charge, skulls and blasts with vanilla.
+
+  - title: Sculk sensors
+    commits: ['1311bc76']
+    note: >-
+      Footsteps, a goat horn or a block breaking can set off a sculk sensor. Sneak past to keep it quiet.
+
+  - title: Adventure and hardcore
+    commits: ['574a8b1b']
+    note: >-
+      Adventure mode now limits which blocks each item can break or be placed on. Dying in hardcore leaves you spectating.

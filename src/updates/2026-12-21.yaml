@@ -1,0 +1,15 @@
+entries:
+  - title: Trial chambers
+    commits: ['78a483cb', '0db74a2b']
+    note: >-
+      Trial spawners add mobs for each extra player and pay everyone once. Drink an ominous bottle first for a harder fight. Breezes leap around you and bounce your arrows back.
+
+  - title: Finding places
+    commits: ['33cc9385']
+    note: >-
+      Use /locate to find a structure, biome or point of interest and /spreadplayers to scatter everyone. Chunks you pick with /forceload keep running when nobody is near.
+
+  - title: Zombies at the door
+    commits: ['ea771131', '0393fddf']
+    note: >-
+      On Hard, some zombies break down wooden doors. Mobs pick up better gear from the ground and shove each other about. Pack too many into one space and they start taking damage.

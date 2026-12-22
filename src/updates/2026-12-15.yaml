@@ -1,0 +1,25 @@
+entries:
+  - title: Horses, wolves and cats
+    commits: ['9c84b60e', '3b61ab95', '09558e50']
+    note: >-
+      Tame a horse, lead a llama caravan or share a camel. Wolves wear armour, parrots sit on your shoulder and cows can finally be milked.
+
+  - title: Illagers and golems
+    commits: ['fe47feb2', '95e20bd6']
+    note: >-
+      Patrols roam the Overworld and evokers summon vexes. Villagers can call an iron golem, and you can cure the ones that turn into zombies.
+
+  - title: Scoreboards and commands
+    commits: ['e84beb6b', 'a5cc0873', '123e8339']
+    note: >-
+      Set up scoreboards, teams and bossbars, chain commands with /execute and run the server from its console.
+
+  - title: Crafters and jukeboxes
+    commits: ['ac3532dc', '15f9242d', '8149c2d0']
+    note: >-
+      Crafters work on a redstone pulse, and a jukebox plays through the discs in a chest above it. Beacons and conduits work too.
+
+  - title: Mobs through portals
+    commits: ['2739d8af']
+    note: >-
+      Mobs, dropped items, boats and minecarts travel through Nether portals, along with anything riding them.

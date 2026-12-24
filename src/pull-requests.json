@@ -1,4 +1,12 @@
 [
+  {"id":"323","date":"2026-12-23","title":"fix(server): make killed mobs drop the gear they wear and allays always bring items back"},
+  {"id":"320","date":"2026-12-23","title":"feat(server): make sulphur springs erupt and give off gas"},
+  {"id":"318","date":"2026-12-23","title":"feat(server): add /attribute, /damage, /ride, /rotate, /enchant, /swing and /compute"},
+  {"id":"317","date":"2026-12-23","title":"fix(server): let animals walk at a changed movement speed"},
+  {"id":"316","date":"2026-12-23","title":"feat(server): add dried ghasts, ghastlings and happy ghasts"},
+  {"id":"315","date":"2026-12-23","title":"feat(server): load tags from data packs, and add /reload and /datapack enable, disable and create"},
+  {"id":"314","date":"2026-12-23","title":"feat(server): offer resource packs, server links and codes of conduct, and transfer players"},
+  {"id":"313","date":"2026-12-23","title":"feat(server): add sulphur cubes, which swallow blocks and roll, bounce or explode like them"},
   {"id":"312","date":"2026-12-23","title":"feat(server): add sniffers and their eggs"},
   {"id":"311","date":"2026-12-23","title":"feat(server): let sculk catalysts spread sculk from nearby deaths"},
   {"id":"310","date":"2026-12-23","title":"feat(server): add /clear and /item, and let /data edit any block, entity or storage"},

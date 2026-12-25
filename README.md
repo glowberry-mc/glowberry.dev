@@ -39,7 +39,7 @@ The days before 13 December 2026 came before pull requests, so their lines are w
 
 ## Browser demo
 
-Glowberry runs locally in your browser. On first start, after you accept the [Minecraft EULA](https://aka.ms/MinecraftEULA), the browser downloads the 26.4 server jar directly from Mojang and verifies it. It caches the baked game data and saves your worlds in IndexedDB.
+Glowberry runs locally in your browser. On first start, after you accept the [Minecraft EULA](https://aka.ms/MinecraftEULA), the browser downloads about 6 MB of the 26.4 server jar directly from Mojang and verifies it. It caches the baked game data and saves your worlds in IndexedDB.
 
 Serve the headers in [public/_headers](public/_headers) for threaded world generation. Without them the demo uses the single-threaded server.
 

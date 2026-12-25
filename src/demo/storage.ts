@@ -83,6 +83,10 @@ export async function writeResource(key: string, value: CachedResource) {
   await access('ranges', 'readwrite', store => store.put(value, key))
 }
 
+export async function deleteResource(key: string) {
+  await access('ranges', 'readwrite', store => store.delete(key))
+}
+
 export interface WorldEntry {
   key: string
   name: string

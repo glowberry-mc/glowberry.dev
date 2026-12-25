@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {readFile, readdir} from 'node:fs/promises'
 import {chromium} from 'playwright'
+import {tail} from '../src/demo/jar.ts'
 
 test('shared and serial workers return identical seed 42 map blocks', {timeout: 240000}, async t => {
   const jar = await readFile(process.env.GLOWBERRY_SERVER_JAR ?? '../patina/data/server-26.4.jar')
@@ -16,7 +17,7 @@ test('shared and serial workers return identical seed 42 map blocks', {timeout: 
   await context.route('**/*', route => {
     const url = new URL(route.request().url())
     if (url.hostname === 'piston-data.mojang.com') {
-      return route.fulfill({status:206, body:jar.subarray(40336882,64168941), headers:{'access-control-allow-origin':'*'}})
+      return route.fulfill({status:206, body:jar.subarray(tail.first,tail.last+1), headers:{'access-control-allow-origin':'*'}})
     }
     if (url.origin !== 'https://demo.test') return route.abort()
     const headers = isolated ? {'cross-origin-opener-policy':'same-origin','cross-origin-embedder-policy':'require-corp'} : {}

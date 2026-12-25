@@ -1,4 +1,4 @@
-// Match public/_headers for local development and static previews.
+// Match the isolation headers in public/_headers for local development and static previews.
 function install(server) {
   server.middlewares.use((req, res, next) => {
     const path = req.url?.split('?')[0] ?? ''

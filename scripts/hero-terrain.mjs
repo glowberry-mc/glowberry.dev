@@ -10,6 +10,7 @@
 // chunk the reader lifts, so every block on screen is real generation.
 import fs from 'node:fs'
 import {readChunk, blocks} from './anvil.mjs'
+import {relativeMoves} from './svg-path.mjs'
 
 const [regionDir] = process.argv.slice(2)
 if (!regionDir) throw new Error('Usage: node scripts/hero-terrain.mjs <region directory>')
@@ -84,7 +85,7 @@ for (const [cx, cz] of chunks) {
         words.push((mask | leaf << 3 | (y - h) << 4 | (y + 64) << 10 | z << 19 | x << 23) >>> 0)
       }
     }
-    const paths = Object.entries(faces).filter(([, d]) => d.length).map(([c, d]) => `<path class="${c}" d="${d.join('')}"/>`)
+    const paths = Object.entries(faces).filter(([, d]) => d.length).map(([c, d]) => `<path class="${c}" d="${relativeMoves(d.join(''))}"/>`)
     if (paths.length) rows.push({order: cx * 16 + cz * 16 + d, cx, svg: `<g data-chunk="${cx}, ${cz}" data-d="${d}">${paths.join('')}</g>`})
   }
   if (words.length) trees[`${cx}, ${cz}`] = Buffer.from(new Uint32Array(words).buffer).toString('base64')

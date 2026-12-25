@@ -1,11 +1,9 @@
 ---
-import { existsSync } from 'node:fs'
-const moduleUrl = existsSync('public/demo/light.wasm') ? '/demo/light.wasm' : undefined
 const colours = ['#ffaf36','#55edff','#ff4933']
 ---
 <header class="pair experiment">
   <div>
-    <small id="light-kind" data-module={moduleUrl}>Lighting / Courtyard</small>
+    <small id="light-kind">Lighting / Courtyard</small>
     <h1>What does the wall cost?</h1>
     <p>Drag the light. Pick a block to see one route through the courtyard.</p>
     <div id="light-actions">

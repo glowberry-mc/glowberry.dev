@@ -1,7 +1,7 @@
 // Face codes match World::cave_tile. North is the low z edge and west the low x edge.
 const faces = { horizontal: 0, north: 1, south: 2, west: 3, east: 4 } as const
 
-export type CaveTileRequest = { x: number; z: number; face: keyof typeof faces; y: number }
+type CaveTileRequest = { x: number; z: number; face: keyof typeof faces; y: number }
 export type CaveTile = CaveTileRequest & { materials: Uint8Array }
 export type MobStats = [
   kind: string, x: number, y: number, z: number,

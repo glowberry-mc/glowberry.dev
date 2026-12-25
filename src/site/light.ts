@@ -34,7 +34,7 @@ interface Lighting {
   wall(x:number,z:number,height:number):void
 }
 
-// Source-only builds illustrate the same stone layout with a flood fill.
+// Illustrates the same stone layout with a flood fill until the WebAssembly loads, or if it fails.
 // Above the tallest wall, no shortest light path needs to climb further.
 function illustration():Pick<Lighting,'level'|'place'> {
   const values = new Uint8Array(5*32*32)
@@ -60,10 +60,8 @@ export async function openLighting() {
   if (requested) return
   requested=true
   draw()
-  const url=title.dataset.module
-  if (!url) return
   try {
-    const response = await fetch(url)
+    const response = await fetch('/demo/light.wasm')
     if (!response.ok) throw new Error('Lighting HTTP '+response.status)
     const {instance} = await WebAssembly.instantiateStreaming(response,{})
     const live = instance.exports as WebAssembly.Exports & Lighting

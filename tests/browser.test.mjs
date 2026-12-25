@@ -1,104 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFile } from 'node:fs/promises'
-import { createHash } from 'node:crypto'
-import { deflateRawSync } from 'node:zlib'
 import { chromium } from 'playwright'
 
-// Exercise the browser loader without contacting Mojang or bundling game content.
-// Build a local ZIP range from the same definitions as the native reference.
-async function fixture() {
-  const json = JSON.parse(await readFile('wasm/target/worldgen.json', 'utf8'))
-  const manifest = JSON.parse(await readFile('dist-test/demo/manifest.json', 'utf8'))
-  const records = []
-  let offset = 0
-  manifest.files = manifest.files.map(([kind, id]) => {
-    const value = kind === 'noise_settings'
-      ? json[id === 'minecraft:nether' ? 'nether_noise_settings' : kind]
-      : json[kind][id]
-    const compressed = deflateRawSync(JSON.stringify(value))
-    const header = Buffer.alloc(30)
-    header.writeUInt32LE(0x04034b50)
-    header.writeUInt16LE(8, 8)
-    records.push(header, compressed)
-    const entry = [kind, id, offset, compressed.length, 8]
-    offset += header.length + compressed.length
-    return entry
-  })
-  const bytes = Buffer.concat(records)
-  manifest.spans = [[0, offset, createHash('sha256').update(bytes).digest('hex')]]
-  return { bytes, manifest }
-}
-
-test('offline browser terrain matches native Glowberry and rejects corrupt ranges', { timeout: 60000 }, async t => {
-  const { bytes, manifest } = await fixture()
-  const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
-  t.after(() => browser.close())
-  const page = await browser.newPage({ viewport: { width: 1200, height: 740 } })
-  const errors = []
-  page.on('pageerror', e => errors.push(e.message))
-  let requests = 0
-  await page.route('**/*', route => {
-    const url = new URL(route.request().url())
-    if (url.href === manifest.url) {
-      requests++
-      return route.fulfill({ status: 206, body: bytes, headers: { 'access-control-allow-origin': '*' } })
-    }
-    if (url.origin !== 'https://demo.test') return route.abort()
-    if (url.pathname === '/demo/manifest.json') return route.fulfill({ json: manifest })
-    return route.fulfill({ path: 'dist-test' + (url.pathname === '/' ? '/index.html' : url.pathname) })
-  })
-  await page.goto('https://demo.test/')
-  await page.waitForFunction(() => window.generate)
-  await assert.rejects(page.evaluate(() => window.generate({seed: 42n, radius: 1}, false, () => {})), /EULA/)
-  assert.equal(requests, 0)
-  const radius = Number(process.env.DEMO_RADIUS ?? 1)
-  const result = await page.evaluate(radius => new Promise((resolve, reject) => {
-    const seen = new Set()
-    const view = window.createView(document.querySelector('canvas'), radius)
-    window.view = view
-    const result = { count: 0, ms: 0, memory: 0 }
-    window.generate({ seed: 42n, radius }, true, event => {
-      if (event.type === 'error') return reject(new Error(event.message))
-      if (event.type === 'done') return resolve(result)
-      const { x, z, heights, materials } = event.surface
-      if (Math.max(Math.abs(x), Math.abs(z)) !== Math.floor((Math.sqrt(seen.size) + 1) / 2)
-        || heights.length !== 256 || materials.some(m => !m || m > 6)) return reject(new Error('Invalid surface'))
-      seen.add([x,z].join())
-      result.count = seen.size
-      if (event.originHash) result.hash = event.originHash.toString(16)
-      result.ms += event.generationMs
-      result.memory = event.memoryBytes
-      view.add(event.surface)
-    })
-  }), radius)
-  console.log(result)
-  assert.equal(result.count, (radius * 2 + 1) ** 2)
-  const reference = await readFile('wasm/target/reference.txt', 'utf8')
-  const expected = reference.split('\n').find(line => line.startsWith('42 0 0 '))?.split(' ')[3]
-  assert.equal(result.hash, expected)
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
-  if (process.env.DEMO_SHOT) await page.screenshot({path: process.env.DEMO_SHOT})
-  const original = await page.screenshot()
-  await page.mouse.move(600, 370)
-  await page.mouse.down()
-  await page.mouse.move(730, 410, { steps: 3 })
-  await page.mouse.up()
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
-  assert.ok(!original.equals(await page.screenshot()), 'Orbit should change the rendered view')
-  await page.evaluate(() => window.view.dispose())
-  bytes[0] ^= 1
-  const error = await page.evaluate(() => new Promise(resolve => {
-    window.generate({ seed: 42n, radius: 0 }, true, resolve)
-  }))
-  assert.equal(error.type, 'error')
-  assert.match(error.message, /integrity/)
-  assert.deepEqual(errors, [])
-})
-
-async function openDemo(t) {
+// Serves the pinned JAR from disk. The first corruptDownloads requests get a damaged copy.
+async function openDemo(t, corruptDownloads = 0) {
   const jar = await readFile(process.env.GLOWBERRY_SERVER_JAR ?? '../patina/data/server-26.4.jar')
   const bytes = jar.subarray(40336882, 64168941)
+  const corrupt = Buffer.from(bytes)
+  corrupt[0] ^= 1
   const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
   t.after(() => browser.close())
   const context = await browser.newContext({viewport:{width:1440,height:960},deviceScaleFactor:0.5})
@@ -112,7 +22,7 @@ async function openDemo(t) {
     if (url.hostname === 'piston-data.mojang.com') {
       requests++
       assert.equal(route.request().headers().range,'bytes=40336882-64168940')
-      return route.fulfill({ status: 206, body: bytes, headers: { 'access-control-allow-origin': '*' } })
+      return route.fulfill({ status: 206, body: requests > corruptDownloads ? bytes : corrupt, headers: { 'access-control-allow-origin': '*' } })
     }
     if (url.origin !== 'https://demo.test') return route.abort()
     return route.fulfill({
@@ -148,7 +58,6 @@ async function openDemo(t) {
   assert.equal(await page.innerText('#status'), 'Offline')
   await page.waitForSelector('#grid g[transform]')
   assert.equal(await page.isVisible('canvas'), false)
-  if (process.env.GRID_SHOT) await page.screenshot({ path: process.env.GRID_SHOT })
   const send = async text => {
     await page.fill('#input', text)
     await page.press('#input', 'Enter')
@@ -193,7 +102,6 @@ test('browser runs Glowberry ticks, mob AI and commands without a network connec
     assert.equal(await page.innerText('#status'), 'Running', await page.innerText('.log'))
   }
   await page.waitForFunction(() => Number(document.querySelector('#chunks').textContent) > 0)
-  if (process.env.GRID_SHOT) await page.screenshot({ path: process.env.GRID_SHOT + '.loading.png' })
   await ready()
   await page.waitForFunction(count => Number(document.querySelector('#chunks').textContent) === count, (radius*2+1)**2, {timeout: 60000})
   assert.match(await page.innerText('#chunk-rate'), /^\d+\.\d chunks\/s$/)
@@ -230,12 +138,10 @@ test('browser runs Glowberry ticks, mob AI and commands without a network connec
   await page.mouse.click(...hover)
   await page.mouse.move(0,0)
   await page.waitForFunction(() => document.querySelector('#mob small').textContent.includes('Following'))
-  if (process.env.SERVER_SHOT) await page.screenshot({path:process.env.SERVER_SHOT + '.mob.png',fullPage:true})
   await page.keyboard.press('Escape')
   await page.click('#caves')
   await page.waitForFunction(() => document.querySelector('canvas').dataset.depth === '24')
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
-  if (process.env.SERVER_SHOT) await page.screenshot({path:process.env.SERVER_SHOT + '.cave.png',fullPage:true})
   await page.click('#lower')
   await page.waitForFunction(() => document.querySelector('canvas').dataset.depth === '23')
   await page.fill('#depth','-12')
@@ -251,26 +157,18 @@ test('browser runs Glowberry ticks, mob AI and commands without a network connec
   await send('time set 25000')
   await send('time query daytime')
   await page.getByText(/The time is 1[0-9]{3}/).waitFor()
-  if (process.env.SERVER_SHOT) await page.screenshot({path:process.env.SERVER_SHOT,fullPage:true})
   const [file] = await Promise.all([page.waitForEvent('download'), page.click('#download')])
   assert.equal(file.suggestedFilename(), 'glowberry-42.png')
   await send('time set 18000')
   await page.getByText('Set the time to 18000').waitFor()
   await edit('level-seed=42', 'level-seed=-51')
   assert.equal(await page.innerText('#seed'), 'Seed 42')
-  if (process.env.SERVER_SHOT) {
-    await page.click('#file-tab')
-    await page.screenshot({path:process.env.SERVER_SHOT + '.properties.png',fullPage:true})
-    await page.click('#console-tab')
-  }
-  const restart = performance.now()
   await page.click('#restart')
   await page.getByText('World saved in this browser.').waitFor()
   await page.getByText('Loaded ' + (radius * 2 + 1) ** 2 + ' chunks from local storage.').waitFor()
   await ready()
   await page.getByText('To use seed -51, choose an unused level-name in server.properties and restart.').waitFor()
   assert.equal(await page.textContent('#chunk-rate'), '')
-  console.log('Restart including final save (ms)', performance.now() - restart)
   assert.match(await page.getAttribute('#size','title'), /Time 18\d{3}/)
   assert.equal(requests(), 1)
   await send('stop')
@@ -413,6 +311,20 @@ max-players=1`
   assert.deepEqual(errors, [])
 })
 
+test('a corrupt server download is rejected and never cached', {timeout: 60000}, async t => {
+  const {page, errors, requests} = await openDemo(t, 1)
+  await page.check('#consent')
+  await page.click('.start')
+  await page.waitForSelector('#status[data-state=error]')
+  await page.locator('.log .error').getByText(/Minecraft server data failed its integrity check/).waitFor()
+  assert.equal(requests(), 1)
+  await page.click('#restart')
+  await page.waitForSelector('#status[data-state=ready], #status[data-state=error]', {timeout: 60000})
+  assert.equal(await page.innerText('#status'), 'Running', await page.innerText('.log'))
+  assert.equal(requests(), 2)
+  assert.deepEqual(errors, [])
+})
+
 test('kill selectors remove mobs and split slimes through the server console', {timeout: 120000}, async t => {
   const {page, edit, send, errors} = await openDemo(t)
   await edit(await readFile('dist/demo/server.properties', 'utf8'),
@@ -441,5 +353,24 @@ test('kill selectors remove mobs and split slimes through the server console', {
   await send('kill @e')
   await page.getByText(/^Killed \d+ entities$/).waitFor()
   await page.waitForFunction(() => !window.mobs.some(mob => mob[0] === 'minecraft:pig'))
+  // Peaceful clears the split slimes. With the sun overhead, only the camera can change the map.
+  await send('difficulty peaceful')
+  await send('time set 6000')
+  await page.getByText('Set the time to 6000').waitFor()
+  await page.waitForFunction(() => window.mobs.length === 0)
+  const canvas = page.locator('canvas')
+  const frame = async () => {
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    return canvas.screenshot()
+  }
+  const original = await frame()
+  assert.ok(original.equals(await frame()), 'The map should be still before the drag')
+  const box = await canvas.boundingBox()
+  const x = box.x + box.width / 2, y = box.y + box.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + 130, y + 40, {steps: 3})
+  await page.mouse.up()
+  assert.ok(!original.equals(await frame()), 'Orbit should change the rendered view')
   assert.deepEqual(errors, [])
 })

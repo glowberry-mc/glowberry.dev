@@ -13,8 +13,8 @@ const directions = [1, row, -1, -row]
 const solid = (id: number) => id !== 0 && id !== 11
 
 /** A one-block border lets face and lighting tests see across chunk seams. */
-function paddedVolume(chunk: Surface, voxels: NonNullable<Surface['voxels']>, world: Map<string, Surface>) {
-  const { base, materials } = voxels
+function paddedVolume(chunk: Surface, world: Map<string, Surface>) {
+  const { base, materials } = chunk.voxels
   const height = materials.length / 256
   const volume = new Uint8Array((height + 2) * plane)
   for (let y = 0; y < height; y++) {
@@ -26,15 +26,13 @@ function paddedVolume(chunk: Surface, voxels: NonNullable<Surface['voxels']>, wo
   function border(dx: number, dz: number, start: number, step: number, source: number, stride: number) {
     const next = world.get([chunk.x + dx, chunk.z + dz].join())
     if (!next) return
+    const neighbour = next.voxels
     for (let y = 0; y <= height; y++) {
-      const neighbour = next.voxels
-      const layer = neighbour ? (base + y - neighbour.base) * 256 : 0
-      if (neighbour && (layer < 0 || layer >= neighbour.materials.length)) continue
+      const layer = (base + y - neighbour.base) * 256
+      if (layer < 0 || layer >= neighbour.materials.length) continue
       for (let column = 0; column < 16; column++) {
         const i = source + column * stride
-        volume[(y + 1) * plane + start + column * step] = neighbour
-          ? neighbour.materials[layer + i]
-          : Number(base + y <= next.heights[i])
+        volume[(y + 1) * plane + start + column * step] = neighbour.materials[layer + i]
       }
     }
   }
@@ -45,8 +43,9 @@ function paddedVolume(chunk: Surface, voxels: NonNullable<Surface['voxels']>, wo
   return volume
 }
 
-export function voxelGeometry(chunk: Surface, voxels: NonNullable<Surface['voxels']>, world: Map<string, Surface>, radius: number) {
-  const volume = paddedVolume(chunk, voxels, world)
+export function voxelGeometry(chunk: Surface, world: Map<string, Surface>, radius: number) {
+  const { voxels } = chunk
+  const volume = paddedVolume(chunk, world)
   const height = voxels.materials.length / 256
   const positions: number[] = [], colours: number[] = [], indices: number[] = []
   const originX = chunk.x * 16 - 8, originZ = chunk.z * 16 - 8

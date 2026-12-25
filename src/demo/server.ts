@@ -5,7 +5,6 @@ export interface Stats {
   connected: boolean
   ticks: number
   time: number
-  entities: number
   mobs: MobStats[]
   darken: number
   rain: number
@@ -19,7 +18,7 @@ export type Event =
   | { type: 'section'; depth: number; tiles: CaveTile[] }
   | { type: 'saved'; error?: string }
   | { type: 'surface'; surface: Surface }
-  | { type: 'stats'; stats: Stats; heapUsed: number; heapPeak: number; memoryBytes: number; mspt: number; tps: number }
+  | { type: 'stats'; stats: Stats; heapUsed: number; heapPeak: number; mspt: number; tps: number }
   | { type: 'error'; message: string }
   | { type: 'log'; message: string }
 

@@ -146,9 +146,8 @@ figure figcaption{pointer-events:none}
   .moving path{transition:fill .32s ease,stroke .32s ease}
   .pin{transition:left .45s ease,top .5s cubic-bezier(.22,.8,.25,1)}
   .terrain ellipse{transition:cx .45s ease,cy .5s ease}
-  .go,.go b{transition:transform .2s}
+  .go{transition:transform .2s}
   .go:hover{transform:translateY(-2px)}
-  .go:hover b{transform:translateX(3px)}
 }
 @media(max-width:950px),(hover:none){
   .keys{display:none}

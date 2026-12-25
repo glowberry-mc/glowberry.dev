@@ -49,13 +49,13 @@ Never commit, serve or redistribute Mojang's jar, generated game data or assets.
 
 The build scripts read pinned commits from a Glowberry checkout at `../patina`. Set `GLOWBERRY_CHECKOUT` to an absolute path if yours lives elsewhere. Run `cargo xtask datagen` in that checkout first to generate the 26.4 data.
 
-The server and terrain builds use Rust 1.100.1. Lighting and redstone use stable Rust. If stable is 1.100.1, one toolchain covers all four builds. Install `patch` and Binaryen, then run these from the website root:
+The server build uses Rust 1.100.1. Lighting and redstone use stable Rust. If stable is 1.100.1, one toolchain covers all three builds. Install `patch` and Binaryen, then run these from the website root:
 
 ```sh
 rustup target add --toolchain stable wasm32-unknown-unknown
 toolchain=1.100.1
 if rustup run stable rustc --version | grep -qF "rustc 1.100.1 "; then toolchain=stable; fi
-rustup target add --toolchain "$toolchain" wasm32-wasip1 wasm32-wasip1-threads wasm32-unknown-unknown
+rustup target add --toolchain "$toolchain" wasm32-wasip1 wasm32-wasip1-threads
 ./wasm/server/build.sh
 ./wasm/light/build.sh
 ./wasm/redstone/build.sh
@@ -63,14 +63,13 @@ rustup target add --toolchain "$toolchain" wasm32-wasip1 wasm32-wasip1-threads w
 
 Review the two server modules, lighting and redstone in `public/demo/` for embedded game content before updating their SHA-256 digests in [scripts/check-dist.mjs](scripts/check-dist.mjs). The build rejects changed modules and unexpected output paths.
 
-For the full offline Playwright suite, build the [terrain reference](wasm/README.md) as well:
+See the [module notes](wasm/README.md) for what each build checks. To run the full offline Playwright suite:
 
 ```sh
-./wasm/build.sh
 pnpm test
 ```
 
-The tests read `../patina/data/server-26.4.jar` by default. Set `GLOWBERRY_SERVER_JAR` to use a different path. The terrain reference and its manifest live in `tests/public/demo/` and only ship in the test build at `dist-test/`.
+The tests read `../patina/data/server-26.4.jar` by default. Set `GLOWBERRY_SERVER_JAR` to use a different path.
 
 ## Cloudflare Workers
 

@@ -71,7 +71,7 @@ footer .signature{display:grid;gap:8px;margin-right:auto;grid-column:1/-1}
 .guide section{margin:0}
 .guide .rail{display:flex;align-items:center;flex-wrap:wrap;gap:1.5em;padding:1.5em 0;border-top:1px solid var(--line);font-size:clamp(13px,1.25cqw,19px);color:#aaaab2}
 .guide .rail .more{margin:0 0 0 auto;color:white}
-.guide .rail .more:hover,.guide .rail [aria-pressed=true]{color:var(--a)}
+.guide .rail .more:hover{color:var(--a)}
 @media(max-width:750px){
   .guide header{padding:10cqw 0 6cqw}
   .guide section{display:flex;flex-direction:column;align-items:stretch;gap:18px;padding:34px 0}

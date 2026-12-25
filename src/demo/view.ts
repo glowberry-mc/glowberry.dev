@@ -13,8 +13,9 @@ const directions = [[1, 0], [0, 1], [-1, 0], [0, -1]] as const
 
 const faces = ['east', 'south', 'west', 'north'] as const
 type Layers = Map<string, Map<string, Uint8Array>>
-function offset(depth: number) { return depth === 320 ? 0 : 72 - depth }
+function offset(depth: number) { return 72 - depth }
 
+/** Draw a cave slice. The surface view at depth 320 uses voxelGeometry. */
 function heightmapGeometry(chunk: Surface, world: Map<string, Surface>, radius: number, layers: Layers, depth: number) {
   const positions: number[] = []
   const colours: number[] = []
@@ -23,7 +24,7 @@ function heightmapGeometry(chunk: Surface, world: Map<string, Surface>, radius: 
   const baseZ = chunk.z * 16 - 8
   const tiles = layers.get([chunk.x, chunk.z].join())
   const slice = tiles?.get('horizontal' + depth)
-  const base = depth === 320 ? (radius > 3 ? 16 : 40) : Math.max(-64, depth - 32)
+  const base = Math.max(-64, depth - 32)
   const shift = offset(depth)
   const centre = !slice && chunk.x === 0 && chunk.z === 0
   const neighbours = directions.map(([dx, dz]) => world.get([chunk.x + dx, chunk.z + dz].join()))
@@ -87,7 +88,7 @@ function heightmapGeometry(chunk: Surface, world: Map<string, Surface>, radius: 
   return result
 }
 
-export function createView(canvas: HTMLCanvasElement, radius: number, onOrbit?: () => void, flat = false) {
+export function createView(canvas: HTMLCanvasElement, radius: number, onOrbit: () => void, flat: boolean) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
   const scene = new Scene()
@@ -113,7 +114,7 @@ export function createView(canvas: HTMLCanvasElement, radius: number, onOrbit?: 
   mobs.frustumCulled = false
   mobs.renderOrder = 1
   scene.add(mobs)
-  const label = canvas.parentElement?.querySelector<HTMLElement>('#mob')
+  const label = canvas.parentElement!.querySelector<HTMLElement>('#mob')!
   const friendly = new Color('#ffcd76'), hostile = new Color('#ff7966')
   let visible: { mob: MobStats; position: Vector3 }[] = []
   let following: string | undefined
@@ -133,7 +134,6 @@ export function createView(canvas: HTMLCanvasElement, radius: number, onOrbit?: 
     return hit
   }
   function inspect() {
-    if (!label) return
     const hovered = nearest()
     canvas.style.cursor = hovered ? 'pointer' : ''
     const marker = hovered ?? visible.find(({mob}) => mob[4] === following)
@@ -194,7 +194,7 @@ export function createView(canvas: HTMLCanvasElement, radius: number, onOrbit?: 
       inspect()
     })
   }
-  if (onOrbit) controls.addEventListener('start', onOrbit)
+  controls.addEventListener('start', onOrbit)
   controls.addEventListener('change', redraw)
   const observer = new ResizeObserver(() => {
     const { clientWidth: width, clientHeight: height } = canvas
@@ -213,8 +213,8 @@ export function createView(canvas: HTMLCanvasElement, radius: number, onOrbit?: 
   function refresh(key: string) {
     const surface = world.get(key)
     if (!surface) return
-    const geo = depth === 320 && surface.voxels
-      ? voxelGeometry(surface, surface.voxels, world, radius)
+    const geo = depth === 320
+      ? voxelGeometry(surface, world, radius)
       : heightmapGeometry(surface, world, radius, layers, depth)
     if (flat && depth === 320) geo.translate(0, 125, 0)
     const mesh = meshes.get(key)
@@ -242,7 +242,7 @@ export function createView(canvas: HTMLCanvasElement, radius: number, onOrbit?: 
         layers.get(key)!.set(tile.face + tile.y, tile.materials)
       }
       for (const key of changedDepth ? world.keys() : affected) {
-        if (changedDepth || y !== 320 || !world.get(key)?.voxels) dirty.add(key)
+        if (changedDepth || y !== 320) dirty.add(key)
       }
       redraw()
     },
@@ -319,11 +319,11 @@ export function createView(canvas: HTMLCanvasElement, radius: number, onOrbit?: 
     dispose() {
       markers.dispose()
       events.abort()
-      if (label) label.hidden = true
+      label.hidden = true
       dots.dispose()
       observer.disconnect()
       controls.removeEventListener('change', redraw)
-      if (onOrbit) controls.removeEventListener('start', onOrbit)
+      controls.removeEventListener('start', onOrbit)
       rising.clear()
       controls.dispose()
       cancelAnimationFrame(frame)

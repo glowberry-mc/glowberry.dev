@@ -8,5 +8,3 @@ dist/
 !/public/demo/redstone.wasm
 wasm/target/
 .env*
-dist-test/
-tests/public/demo/world.wasm

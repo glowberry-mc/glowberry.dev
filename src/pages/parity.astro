@@ -1,12 +1,10 @@
 ---
-import { existsSync } from 'node:fs'
 import Site from '../components/Site.astro'
 import Repeaters from '../components/Repeaters.astro'
 import layers from '../site/art/layers.svg?raw'
 import LightLab from '../components/LightLab.astro'
 import Mechanisms from '../components/Mechanisms.astro'
 import '../site/parity.css'
-const redstone = existsSync('public/demo/redstone.wasm') ? '/demo/redstone.wasm' : undefined
 const checks = [
   {id:'terrain', label:'Terrain', tool:'blob/main/docs/worlddiff.md'},
   {id:'lighting', label:'Lighting', tool:'tree/main/tools/light-harness'},
@@ -81,7 +79,7 @@ const repo = 'https://github.com/Glowberry-MC/glowberry/'
         <button>Repeaters</button><button>Observer chain</button>
         <button id="trace" aria-expanded="false">Show ticks ↓</button>
       </div>
-      <div class="readings" id="sandbox"><samp id="feedback" aria-live="polite"></samp><samp id="delay-values"></samp><samp id="engine" data-module={redstone}>Interactive diagram</samp></div>
+      <div class="readings" id="sandbox"><samp id="feedback" aria-live="polite"></samp><samp id="delay-values"></samp><samp id="engine">Interactive diagram</samp></div>
       <div id="recording" hidden>
         <div id="scope">
           {Array.from({length:4},(_,i)=><button aria-pressed="false">Lamp 0{i+1}</button>)}

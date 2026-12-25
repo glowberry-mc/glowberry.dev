@@ -198,7 +198,7 @@ async function runWorld(runtime: Awaited<ReturnType<typeof serverRuntime>>, name
       tickCount = 0
     }
     const stats: Stats = JSON.parse(output(server.stats()))
-    post({ type: 'stats', stats, heapUsed: server.heap_used(), heapPeak: server.heap_peak(), memoryBytes: server.memory.buffer.byteLength, mspt, tps })
+    post({ type: 'stats', stats, heapUsed: server.heap_used(), heapPeak: server.heap_peak(), mspt, tps })
     // Check for surface changes once per second or after a command.
     if (revision !== stats.revision && stats.ticks >= nextScan) {
       nextScan = stats.ticks + 20

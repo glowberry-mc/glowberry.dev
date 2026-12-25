@@ -10,18 +10,14 @@ export interface Circuits {
   delay(lane:number):number
 }
 
-export async function loadCircuits(url:string):Promise<Circuits> {
-  const response = await fetch(url)
+export async function loadCircuits():Promise<Circuits> {
+  const response = await fetch('/demo/redstone.wasm')
   if (!response.ok) throw new Error(`Redstone HTTP ${response.status}`)
   const { instance } = await WebAssembly.instantiateStreaming(response, {})
-  const required: (keyof Circuits)[] = ['reset','interact','step','powered','lamps','lever','delay']
-  for (const name of required) {
-    if (typeof instance.exports[name] !== 'function') throw new Error('Missing redstone export '+name)
-  }
   return instance.exports as WebAssembly.Exports & Circuits
 }
 
-// A small illustration for source-only builds and browsers without WASM.
+// A small illustration while the WebAssembly loads and for browsers without it.
 // The recorded replay is independent of both engines.
 export function illustration():Circuits {
   const lanes = Array.from({length:4},(_,i)=>({delay:i+1,on:false,change:0,fade:0}))

@@ -143,10 +143,9 @@ let ready: Circuits | undefined
 // Never replace a circuit somebody is using. A late download takes effect
 // on their next reset or circuit change.
 function loadEngine() {
-  const url=engineLabel.dataset.module
-  if (!url || requested) return
+  if (requested) return
   requested=true
-  loadCircuits(url).then(engine=>{
+  loadCircuits().then(engine=>{
     ready=engine
     if (!touched && trace.ariaExpanded!=='true') reset()
     else engineLabel.textContent='Reset to run Glowberry in WebAssembly'

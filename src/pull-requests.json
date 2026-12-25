@@ -1,5 +1,7 @@
 [
+  {"id":"324","date":"2026-12-25","title":"feat(server): add mannequins, every selector argument and text that shows an entity's data"},
   {"id":"323","date":"2026-12-23","title":"fix(server): make killed mobs drop the gear they wear and allays always bring items back"},
+  {"id":"322","date":"2026-12-25","title":"feat(server): add /fillbiome and /place, and match vanilla's /setblock, /fill and /clone"},
   {"id":"320","date":"2026-12-23","title":"feat(server): make sulphur springs erupt and give off gas"},
   {"id":"318","date":"2026-12-23","title":"feat(server): add /attribute, /damage, /ride, /rotate, /enchant, /swing and /compute"},
   {"id":"317","date":"2026-12-23","title":"fix(server): let animals walk at a changed movement speed"},

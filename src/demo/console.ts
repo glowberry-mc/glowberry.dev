@@ -252,25 +252,32 @@ async function start() {
   updateRegion()
   state('loading', 'Loading')
   try {
-    const { createView } = await import('./view')
-    if (current !== run) return
+    const loading = import('./view')
+    // Awaited below. This stops an early failure from also being reported as unhandled.
+    loading.catch(() => {})
     write('Loading Minecraft 26.4 server resources.')
     const properties = await file.read()
     if (current !== run) return
     file.console()
-    host = launch(consent.checked, properties, event => {
+    // The server starts before the view has loaded, so hold its events until then.
+    const early: Event[] = []
+    let handle = (event: Event) => { early.push(event) }
+    host = launch(consent.checked, properties, event => handle(event))
+    const { createView } = await loading
+    if (current !== run) return
+    handle = event => {
       if (current !== run) return
-      if (event.type === 'region') {
+      try {
+        if (event.type !== 'region') return receive(event)
         seed = event.region.seed
         radius = event.region.radius
         file.loaded(event.name, seed, event.configured, event.flat, event.requestedFlat)
         updateRegion()
         caveY = event.flat ? -62 : 24
         view = createView(canvas, radius, () => grid.setAttribute('hidden', ''), event.flat)
-        return
-      }
-      try { receive(event) } catch (error) { failed(error) }
-    })
+      } catch (error) { failed(error) }
+    }
+    for (const event of early.splice(0)) handle(event)
   } catch (error) {
     if (current === run) failed(error)
   }

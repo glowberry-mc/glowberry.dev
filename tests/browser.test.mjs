@@ -2,11 +2,12 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
+import { tail } from '../src/demo/jar.ts'
 
 // Serves the pinned JAR from disk. The first corruptDownloads requests get a damaged copy.
 async function openDemo(t, corruptDownloads = 0) {
   const jar = await readFile(process.env.GLOWBERRY_SERVER_JAR ?? '../patina/data/server-26.4.jar')
-  const bytes = jar.subarray(40336882, 64168941)
+  const bytes = jar.subarray(tail.first, tail.last + 1)
   const corrupt = Buffer.from(bytes)
   corrupt[0] ^= 1
   const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
@@ -21,7 +22,7 @@ async function openDemo(t, corruptDownloads = 0) {
     const url = new URL(route.request().url())
     if (url.hostname === 'piston-data.mojang.com') {
       requests++
-      assert.equal(route.request().headers().range,'bytes=40336882-64168940')
+      assert.equal(route.request().headers().range,`bytes=${tail.first}-${tail.last}`)
       return route.fulfill({ status: 206, body: requests > corruptDownloads ? bytes : corrupt, headers: { 'access-control-allow-origin': '*' } })
     }
     if (url.origin !== 'https://demo.test') return route.abort()
@@ -179,6 +180,22 @@ test('browser runs Glowberry ticks, mob AI and commands without a network connec
   assert.equal(await page.getByText('World saved in this browser.').count(), 2)
   await page.reload()
   await page.waitForSelector('#grid g[transform]')
+  // Earlier versions stored the whole inner JAR under its digest. A start from the baked image must remove it.
+  const oldDownload = action => page.evaluate(action => new Promise((resolve, reject) => {
+    const open = indexedDB.open('glowberry-demo')
+    open.onerror = () => reject(open.error)
+    open.onsuccess = () => {
+      const db = open.result
+      const tx = db.transaction('ranges', 'readwrite')
+      const store = tx.objectStore('ranges')
+      const key = 'cabe180e62f2ca6a1c07a52b181e4115a926cf2f2a9b47d5ff1e5c317d489ec6'
+      const request = action === 'add' ? store.put(new ArrayBuffer(8), key) : store.count(key)
+      tx.oncomplete = () => { db.close(); resolve(request.result) }
+      tx.onabort = () => reject(tx.error)
+    }
+  }), action)
+  await oldDownload('add')
+  assert.equal(await oldDownload('count'), 1)
   assert.ok(await page.isChecked('#consent'))
   assert.equal(await page.innerText('#status'), 'Offline')
   await page.click('.start')
@@ -187,6 +204,7 @@ test('browser runs Glowberry ticks, mob AI and commands without a network connec
   await page.getByText('Loaded ' + (radius * 2 + 1) ** 2 + ' chunks from local storage.').waitFor()
   assert.match(await page.getAttribute('#size','title'), /Time 18\d{3}/)
   assert.equal(requests(), 1)
+  assert.equal(await oldDownload('count'), 0)
   assert.equal(await page.innerText('#seed'), 'Seed 42')
   if (radius === 2) {
     await edit('view-distance=2', 'view-distance=3')
@@ -322,6 +340,38 @@ test('a corrupt server download is rejected and never cached', {timeout: 60000},
   await page.waitForSelector('#status[data-state=ready], #status[data-state=error]', {timeout: 60000})
   assert.equal(await page.innerText('#status'), 'Running', await page.innerText('.log'))
   assert.equal(requests(), 2)
+  assert.deepEqual(errors, [])
+})
+
+test('the server starts while the view loads, and a failed view stops it at once', {timeout: 60000}, async t => {
+  const {page, errors} = await openDemo(t)
+  const context = page.context()
+  await page.check('#consent')
+
+  // Leave the Mojang request open. The failure must not wait for it.
+  const download = Promise.withResolvers()
+  await context.route('https://piston-data.mojang.com/**', () => download.resolve())
+  await context.route('**/demo-assets/view.*.js', async route => {
+    await download.promise
+    await route.abort()
+  })
+  await page.click('.start')
+  await page.waitForSelector('#status[data-state=error]')
+  await page.locator('.log .error').getByText(/dynamically imported module/).waitFor()
+  await context.unroute('https://piston-data.mojang.com/**')
+  await context.unroute('**/demo-assets/view.*.js')
+
+  // Hold the view until the server has sent chunks, then check that none were lost.
+  await page.reload()
+  await page.waitForSelector('#grid g[transform]')
+  await context.route('**/demo-assets/view.*.js', async route => {
+    await page.waitForFunction(() => window.flatChunks === 0 && window.mobs.length > 0)
+    assert.equal(await page.innerText('#chunks'), '0')
+    await route.fallback()
+  })
+  await page.click('.start')
+  await page.waitForFunction(() => document.querySelector('#chunks').textContent === '225')
+  assert.equal(await page.innerText('#status'), 'Running', await page.innerText('.log'))
   assert.deepEqual(errors, [])
 })
 

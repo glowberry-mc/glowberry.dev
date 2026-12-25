@@ -1,6 +1,6 @@
 import { readCaveTile, type CaveTile } from './caves'
 import { loadWorld, saveWorld, withWorldLock } from './storage'
-import { bakeResources, readBaked } from './resources'
+import { loadJar, openResources, storeBaked } from './resources'
 import { serverRuntime } from './threads'
 import { fromCentre, type Surface } from './region'
 import type { Event, Request, Stats } from './server'
@@ -33,39 +33,49 @@ function classify(name: string) {
   return 6
 }
 
+type Runtime = Awaited<ReturnType<typeof serverRuntime>>
+type Resources = Partial<ReturnType<typeof openResources>>
+
+// Loads the server data and returns the runtime that holds it. A rejected baked image needs a new runtime.
+async function initialise(runtime: Runtime, resources: Resources, properties: string, seed: bigint) {
+  const cached = await resources.baked
+  if (cached) {
+    try {
+      runtime.initialise(cached, seed, true)
+      log('Loaded baked server data from this browser.')
+      return runtime
+    } catch {
+      // A rejected image can leave a partially initialised WASM instance.
+      runtime = await serverRuntime()
+      runtime.configure(properties)
+    }
+  }
+  log('Preparing server data from the Minecraft JAR.')
+  runtime.initialise(await resources.jar ?? await loadJar(), seed, false)
+  void storeBaked(runtime.takeBaked())
+  return runtime
+}
+
 async function start({ properties }: Extract<Request, {type:'start'}>) {
-  let [runtime, cached] = await Promise.all([serverRuntime(), readBaked()])
+  // Load the data while the server module compiles.
+  let resources: Resources = openResources()
+  let runtime = await serverRuntime()
   const {name, radius, seed: configured, flat: requestedFlat} = runtime.configure(properties)
   await withWorldLock(name, async () => {
     const initialSeed = configured === null ? crypto.getRandomValues(new BigInt64Array(1))[0] : BigInt(configured)
     const saved = await loadWorld(name, initialSeed)
     const seed = saved?.seed ?? initialSeed
-    if (cached) {
-      try {
-        runtime.initialise(cached, seed, true)
-        log('Loaded baked server data from this browser.')
-      } catch {
-        // A rejected image can leave a partially initialised WASM instance.
-        runtime = await serverRuntime()
-        runtime.configure(properties)
-        cached = undefined
-      }
-    }
-    if (!cached) {
-      log('Preparing server data from the Minecraft JAR.')
-      await bakeResources(jar => {
-        runtime.initialise(jar, seed, false)
-        return runtime.takeBaked()
-      })
-    }
-    cached = undefined
+    runtime = await initialise(runtime, resources, properties, seed)
+    // This callback never returns, and a settled promise keeps its value. Drop both,
+    // or the 27 MB JAR stays in memory until the server stops.
+    resources = {}
     await runWorld(runtime, name, radius, configured, requestedFlat, saved, seed)
     // The owner terminates this worker on stop, error or restart.
     await new Promise<never>(() => {})
   })
 }
 
-async function runWorld(runtime: Awaited<ReturnType<typeof serverRuntime>>, name: string,
+async function runWorld(runtime: Runtime, name: string,
   radius: number, configured: string | null, requestedFlat: boolean,
   saved: Awaited<ReturnType<typeof loadWorld>>, seed: bigint) {
   const { server, output } = runtime

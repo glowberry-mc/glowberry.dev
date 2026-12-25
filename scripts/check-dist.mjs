@@ -42,7 +42,7 @@ for (const file of files) {
 export async function checkDist({ dir }) {
   const root = fileURLToPath(dir)
   const unexpected = []
-  const grain = '5421dc59605d07a40d876413cbc83acb4831e6080db3792877f542811685bed1'
+  const grain = '0dfae02a05f42af078f9ef98d95a5248834852db6eee7915438d58d0cfc36d05'
   for (const entry of await readdir(root, { recursive: true, withFileTypes: true })) {
     const path = relative(root, join(entry.parentPath, entry.name)).split(sep).join('/')
     if (entry.isDirectory() && directories.has(path)) continue

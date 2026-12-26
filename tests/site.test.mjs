@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
+import { existsSync, readdirSync, statSync } from 'node:fs'
 import test from 'node:test'
 import { chromium } from 'playwright'
 
@@ -12,6 +12,17 @@ for (const name of selected) {
 }
 
 assert.ok(existsSync('dist/index.html'), 'Run pnpm build before testing the site')
+
+// The focused command skips Astro. Refuse to test output older than its inputs.
+if (!process.env.NODE_TEST_CONTEXT) {
+  const built = statSync('dist/index.html').mtimeMs
+  const inputs = ['astro.config.mjs', 'demo-headers.mjs', 'package.json', 'pnpm-lock.yaml']
+  for (const dir of ['src', 'public', 'scripts', 'wasm']) {
+    inputs.push(dir, ...readdirSync(dir, { recursive: true }).map(file => `${dir}/${file}`))
+  }
+  const newer = inputs.find(file => statSync(file).mtimeMs > built)
+  assert.ok(!newer, `Rebuild with pnpm build before testing changes to ${newer}`)
+}
 
 let browser
 test.before(async () => { browser = await chromium.launch() })

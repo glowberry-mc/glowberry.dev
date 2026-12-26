@@ -1,23 +1,57 @@
 import assert from 'node:assert/strict'
+import { existsSync, readdirSync, statSync } from 'node:fs'
 import test from 'node:test'
 import { chromium } from 'playwright'
 
-test('homepage interactions and navigation work without starting the server', async t => {
-  const browser = await chromium.launch()
-  t.after(() => browser.close())
-  const page = await browser.newPage({ viewport: { width: 1366, height: 800 } })
-  const errors = []
-  const modules = []
-  page.on('pageerror', error => errors.push(error.message))
-  await page.route('**/*', route => {
-    const url = new URL(route.request().url())
-    if (url.pathname.endsWith('.wasm')) modules.push(url.pathname)
-    if (url.origin !== 'https://site.test' || (url.pathname.endsWith('.wasm') && !['/demo/redstone.wasm','/demo/light.wasm'].includes(url.pathname))) {
-      errors.push(url.href)
-      return route.abort()
-    }
-    return route.fulfill({path: 'dist' + url.pathname + (url.pathname.endsWith('/') ? 'index.html' : '')})
+const journeys = [terrainLift, animations, navigation, search, memory, redstone, lighting]
+const selected = process.argv.slice(2)
+for (const name of selected) {
+  if (!journeys.some(journey => journey.name === name)) {
+    throw new Error(`Unknown journey "${name}". Choose from ${journeys.map(journey => journey.name).join(', ')}`)
+  }
+}
+
+assert.ok(existsSync('dist/index.html'), 'Run pnpm build before testing the site')
+
+// The focused command skips Astro. Refuse to test output older than its inputs.
+if (!process.env.NODE_TEST_CONTEXT) {
+  const built = statSync('dist/index.html').mtimeMs
+  const inputs = ['astro.config.mjs', 'demo-headers.mjs', 'package.json', 'pnpm-lock.yaml']
+  for (const dir of ['src', 'public', 'scripts', 'wasm']) {
+    inputs.push(dir, ...readdirSync(dir, { recursive: true }).map(file => `${dir}/${file}`))
+  }
+  const newer = inputs.find(file => statSync(file).mtimeMs > built)
+  assert.ok(!newer, `Rebuild with pnpm build before testing changes to ${newer}`)
+}
+
+let browser
+test.before(async () => { browser = await chromium.launch() })
+test.after(() => browser?.close())
+
+for (const journey of journeys) {
+  if (selected.length && !selected.includes(journey.name)) continue
+  test(journey.name, async t => {
+    const mobile = [search, memory, redstone, lighting].includes(journey)
+    const page = await browser.newPage({ viewport: { width: mobile ? 360 : 1366, height: 800 } })
+    t.after(() => page.close())
+    const errors = []
+    const modules = []
+    page.on('pageerror', error => errors.push(error.message))
+    await page.route('**/*', route => {
+      const url = new URL(route.request().url())
+      if (url.pathname.endsWith('.wasm')) modules.push(url.pathname)
+      if (url.origin !== 'https://site.test' || (url.pathname.endsWith('.wasm') && !['/demo/redstone.wasm','/demo/light.wasm'].includes(url.pathname))) {
+        errors.push(url.href)
+        return route.abort()
+      }
+      return route.fulfill({path: 'dist' + url.pathname + (url.pathname.endsWith('/') ? 'index.html' : '')})
+    })
+    await journey(page, modules)
+    assert.deepEqual(errors, [])
   })
+}
+
+async function terrainLift(page, modules) {
   await page.goto('https://site.test/')
   const terrain = page.locator('.terrain')
   await terrain.focus()
@@ -40,6 +74,14 @@ test('homepage interactions and navigation work without starting the server', as
   assert.ok(height[0] < -1 && height[0] > -95)
   assert.ok(Math.abs(height[0] - height[1]) < 1)
   await page.waitForFunction(() => !document.querySelector('.moving'))
+  assert.deepEqual(modules, [])
+}
+
+async function animations(page, modules) {
+  await page.goto('https://site.test/')
+  // The selected chunk keeps its finished lift animation until dismissed.
+  await page.locator('.terrain').press('Escape')
+  await page.waitForFunction(() => !document.querySelector('.moving'))
   await page.locator('#world img').scrollIntoViewIfNeeded()
   await page.locator('#world img').evaluate(image => image.decode())
   await page.locator('.pair').scrollIntoViewIfNeeded()
@@ -52,6 +94,12 @@ test('homepage interactions and navigation work without starting the server', as
   await page.locator('#mods button').press('Enter')
   assert.equal(await page.locator('#mods button').getAttribute('aria-label'), 'Regrow the tree')
   assert.equal(await page.locator('.crate-description:visible').count(), 12)
+  assert.deepEqual(modules, [])
+}
+
+async function navigation(page, modules) {
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto('https://site.test/')
   // The level under the middle of the viewport feeds the debug overlay.
   await page.locator('#start .go').scrollIntoViewIfNeeded()
   await page.waitForSelector('#start.here')
@@ -68,6 +116,11 @@ test('homepage interactions and navigation work without starting the server', as
     await page.locator('nav .brand').click()
     await page.waitForURL('https://site.test/')
   }
+  assert.deepEqual(modules, [])
+}
+
+async function search(page, modules) {
+  await page.emulateMedia({reducedMotion:'reduce'})
   await page.goto('https://site.test/status/')
   await page.getByRole('button', {name:'Villages'}).click()
   await page.selectOption('#support', 'Partial')
@@ -91,6 +144,12 @@ test('homepage interactions and navigation work without starting the server', as
   await page.waitForURL('https://site.test/status/gaps/#fabric')
   assert.match(await page.innerText('main'), /Saved void chunks/)
   await page.locator('nav .brand').click()
+  assert.deepEqual(modules, [])
+}
+
+async function memory(page, modules) {
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto('https://site.test/')
   await page.click('#ram .more')
   await page.getByRole('heading', { name: 'Idle' }).waitFor()
   assert.match(await page.innerText('#idle'), /651 MiB/)
@@ -110,6 +169,12 @@ test('homepage interactions and navigation work without starting the server', as
   await page.waitForFunction(() => !document.querySelector('[data-block]').hasAttribute('transform'))
   assert.equal(await page.locator('#play').isVisible(), false)
   await page.locator('nav .brand').click()
+  assert.deepEqual(modules, [])
+}
+
+async function redstone(page, modules) {
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto('https://site.test/')
   assert.deepEqual(modules, [])
   await page.click('#ticks .more')
   await page.getByRole('heading', {name:'Timing is everything.'}).waitFor()
@@ -158,6 +223,12 @@ test('homepage interactions and navigation work without starting the server', as
   await page.waitForSelector('#receiver.on')
   await page.click('#reset')
   assert.equal(await page.locator('#receiver.on, [data-observer].on').count(), 0)
+}
+
+async function lighting(page, modules) {
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto('https://site.test/')
+  await page.click('#ticks .more')
   await page.getByRole('link', {name:'Terrain', exact:true}).click()
   await page.locator('#stack').click()
   assert.equal(await page.locator('.layers').getAttribute('aria-expanded'), 'false')
@@ -193,5 +264,4 @@ test('homepage interactions and navigation work without starting the server', as
   await page.getByRole('button', {name:'Fell the tree'}).click()
   assert.equal(await page.locator('#mods button').getAttribute('aria-label'), 'Regrow the tree')
   assert.equal(await page.locator('main a[href*="/examples/"]').count(), 2)
-  assert.deepEqual(errors, [])
-})
+}

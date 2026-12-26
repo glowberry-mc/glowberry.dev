@@ -27,6 +27,8 @@ pnpm build
 node --test tests/output.test.mjs tests/site.test.mjs
 ```
 
+Run `pnpm test:site search` to check a single journey against the existing build. Rebuild after changing the site. Choose one or more of `terrainLift`, `animations`, `navigation`, `search`, `memory`, `redstone` and `lighting`, or omit the names to run them all.
+
 The build writes the site to `dist/`. It generates `sitemap.xml`, `robots.txt` and an index for agents at `llms.txt` from the same pages. Each page has a Markdown copy alongside it, so the setup commands, benchmark results and compatibility notes stay in sync with the HTML.
 
 ## Updates page

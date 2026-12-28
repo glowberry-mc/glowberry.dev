@@ -142,7 +142,7 @@ async function search(page, modules) {
   await page.waitForURL('https://site.test/status/#fabric')
   await page.click('#fabric a[href*="gaps"]')
   await page.waitForURL('https://site.test/status/gaps/#fabric')
-  assert.match(await page.innerText('main'), /Saved void chunks/)
+  assert.match(await page.innerText('main'), /could save End chunks as void/)
   await page.locator('nav .brand').click()
   assert.deepEqual(modules, [])
 }

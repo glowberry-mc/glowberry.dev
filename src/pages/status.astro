@@ -1,6 +1,7 @@
 ---
 import Site from '../components/Site.astro'
 import {areas} from '../site/features'
+import {fabric} from '../site/benchmarks'
 import world from '../site/art/overworld.svg?url'
 import '../site/status.css'
 
@@ -60,8 +61,8 @@ const statuses = new Set(groups.flatMap(([,group]) => group.features.map(([,stat
           <h3>{name}</h3>
           <div>
             {description}
-            {name==='Fabric mods' && <p>Join and leave messages, all 15 commands, saved homes and harvesting matched Fabric in our tests. With five bots on Linux x86_64, settled memory rose from 20.8 MiB to 33.0 MiB. Building the cached native library needs Java 25 and GraalVM. Only install trusted jars in <code>mods/</code>. Glowberry reports unsupported calls at startup.</p>}
-            {link && <a href={link}>{name==='Fabric mods'?'Check Fabric limitations':name==='Browser demo'?'Try the demo':link.startsWith('/parity')?'See the tests':'Explore the examples'} →</a>}
+            {name==='Fabric mods' && <p>Join and leave messages, all 15 commands, saved homes and harvesting matched Fabric in our tests. With five stationary players, they added about {fabric.glowberry - fabric.plain} MiB of RAM. Each new set of mods needs a one-off build with Java 25 and GraalVM. Only install trusted jars in <code>mods/</code>. Glowberry reports unsupported calls at startup. <a href="/performance/#fabric">Compare with stock Fabric →</a></p>}
+            {link && <a href={link}>{name==='Fabric mods'?'Check Fabric limitations':name==='Browser demo'?'Try the demo':link.startsWith('/parity')?'See the tests':link.startsWith('/status/gaps')?'Check your world first':'Explore the examples'} →</a>}
           </div>
           <samp>{status}</samp>
         </article>

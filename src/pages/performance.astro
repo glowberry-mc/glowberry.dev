@@ -2,7 +2,7 @@
 import Site from '../components/Site.astro'
 import Excavation from '../components/Excavation.astro'
 import MemoryStick from '../components/MemoryStick.astro'
-import {comparison, memory} from '../site/benchmarks'
+import {comparison, fabric, fabricComparison, memory} from '../site/benchmarks'
 ---
 <Site title="Minecraft server benchmarks · Glowberry vs vanilla" description="Compare native server memory and startup times on a flat world in Glowberry and vanilla Java Edition 26.4.">
   <div class="guide">
@@ -35,6 +35,23 @@ import {comparison, memory} from '../site/benchmarks'
           </div>
         ))}
         <div class="scale">{[0,2,4,6,8,10].map(s => <samp>{s} s</samp>)}</div>
+      </div>
+    </section>
+    <section id="fabric">
+      <div>
+        <small>Fabric mods</small>
+        <h2>Same mods, less RAM.</h2>
+        <p>Server RAM with five stationary players and three Fabric mods plus JamLib.</p>
+        <a class="more" href={fabricComparison}>Figures and method ↗</a>
+      </div>
+      <div>
+        {([['Glowberry',fabric.glowberry],['Fabric, smallest heap that passed',fabric.capped],['Fabric, default settings',fabric.defaults]] as const).map(([name,mib]) => (
+          <div class="timing">
+            <div>{name}<samp>{mib.toLocaleString('en-GB')} MiB</samp></div>
+            <div class="track"><i style={`width:${mib / fabric.defaults * 100}%`}></i></div>
+          </div>
+        ))}
+        <p>Only a handful of mods work on Glowberry so far. <a href="/status/#fabric">See which ones</a>. Each new set of mods needs a one-off build, which took about two minutes and 1.4 GB of RAM for this one.</p>
       </div>
     </section>
     <section>

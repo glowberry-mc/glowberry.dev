@@ -13,7 +13,7 @@ for (let row = 0; row < 51; row++) {
       + 1.4 * Math.sin(row * .38) - 4 * Math.exp(-distance / 19)))
     const u = 310 + 11 * (x - z)
     const v = 46 + 5.5 * row
-    if (x >= 11 && x < 11 + memory.player.glowberry / 3 && z >= 11 && z < 14) {
+    if (z >= 11 && z < 16 && x >= 10 && x < 10 + memory.player.glowberry / 5) {
       lights.push({ x: u, y: v - 32 })
     }
     const warmth = Math.exp(-distance / 42)

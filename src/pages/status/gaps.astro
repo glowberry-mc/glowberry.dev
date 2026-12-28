@@ -13,11 +13,12 @@ import Status from '../../components/Status.astro'
     <h2>World generation</h2>
     <p>Decorated Overworld chunks and structures still differ from vanilla in some block states, even when chunks generate in the same order.</p>
   </section>
-  <section>
+  <section id="end">
     <h2>The End</h2>
     <div>
-      <p>The End is off by default. With it enabled, the islands, obsidian spikes and chorus plants generate. End cities, the dragon fight and gateway travel are missing.</p>
-      <p class="warning">The exit portal opens on your first visit, so vanilla treats the dragon as already killed. Saved void chunks stay empty.</p>
+      <p>Jigsaw blocks don’t generate anything in the End yet. <code>/place</code> only accepts End structures there.</p>
+      <p class="warning">Older Glowberry builds could save End chunks as void, and those stay empty. If one of them opened the exit portal, the dragon counts as defeated. Four End crystals can summon another, but it won’t leave an egg.</p>
+      <p><a href="https://github.com/Glowberry-MC/glowberry/blob/main/docs/running.md#world-types">Start the End afresh ↗</a></p>
     </div>
   </section>
   <section>

@@ -1,5 +1,5 @@
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-const tracks = document.querySelectorAll<HTMLElement>('.track i')
+const tracks = document.querySelectorAll<HTMLElement>('#timings .track i')
 document.querySelector('#play')?.addEventListener('click', () => {
   if (reduced.matches) return
   tracks.forEach((track, i) => {

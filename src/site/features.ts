@@ -29,12 +29,12 @@ export const areas = {
   },
   Portals: {
     title: 'Through the portal.',
-    summary: 'Players, mobs and items can reach the Nether. The End has islands but no dragon if you enable it.',
+    summary: 'Players, mobs and items can reach the Nether. In the End, fight the dragon and raid the outer cities.',
     features: [
       ['Nether portals', 'Works', 'Players, mobs, items and vehicles travel through portals.'],
       ['Nether fluids', 'Works', 'Lava flows faster and further than in the Overworld. Water evaporates.'],
-      ['The End', 'Experimental', 'Off by default. The exit portal opens on your first visit, so vanilla treats the dragon as already killed. Saved void chunks stay empty.'],
-      ['End generation', 'Partial', 'Islands, obsidian spikes and chorus plants generate. End cities, the dragon fight and gateway travel are missing.'],
+      ['The End', 'Works', 'Fight the dragon, take the exit home and cross gateways to the outer islands. In existing worlds, End chunks saved as void stay empty.', '/status/gaps/#end'],
+      ['End generation', 'Works', 'Islands, obsidian spikes, chorus plants, End cities and their ships generate.'],
     ],
   },
   Farming: {

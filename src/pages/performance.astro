@@ -2,7 +2,7 @@
 import Site from '../components/Site.astro'
 import Excavation from '../components/Excavation.astro'
 import MemoryStick from '../components/MemoryStick.astro'
-import {comparison, fabric, fabricComparison, memory} from '../site/benchmarks'
+import {fabric, memory, method} from '../site/benchmarks'
 ---
 <Site title="Minecraft server benchmarks · Glowberry vs vanilla" description="Compare native server memory and startup times on a flat world in Glowberry and vanilla Java Edition 26.4.">
   <div class="guide">
@@ -42,7 +42,7 @@ import {comparison, fabric, fabricComparison, memory} from '../site/benchmarks'
         <small>Fabric mods</small>
         <h2>Same mods, less RAM.</h2>
         <p>Server RAM with five stationary players and three Fabric mods plus JamLib.</p>
-        <a class="more" href={fabricComparison}>Figures and method ↗</a>
+        <a class="more" href={method}>Figures and method ↗</a>
       </div>
       <div>
         {([['Glowberry',fabric.glowberry],['Fabric, smallest heap that passed',fabric.capped],['Fabric, default settings',fabric.defaults]] as const).map(([name,mib]) => (
@@ -58,10 +58,10 @@ import {comparison, fabric, fabricComparison, memory} from '../site/benchmarks'
       <div>
         <small>Method</small>
         <h2>Run it yourself.</h2>
-        <a class="more" href={comparison}>Original figures · 11 Dec 2026 ↗</a>
+        <a class="more" href={method}>Full figures · 28 Dec 2026 ↗</a>
       </div>
       <div>
-        <p>These are rounded results from a flat world. We measured the resident memory of each native server process on Linux. The <a href="/demo/">browser demo</a> reports the Rust heap separately.</p>
+        <p>These are rounded averages of three runs on Linux. Each run started a fresh flat world with structures off and a view distance of 10. The player is a bot in creative that stays still. We read each server's resident memory once chunks had stopped arriving and another 45 seconds had passed. The <a href="/demo/">browser demo</a> reports the Rust heap separately.</p>
         <p>Generate the 26.4 data in a Glowberry checkout. This command measures each server at idle and again with one bot.</p>
         <pre>cargo xtask ram --level flat --bots 0,1</pre>
         <p>Results vary by build and machine. Vanilla still does more work per chunk.</p>

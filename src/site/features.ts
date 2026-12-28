@@ -18,11 +18,11 @@ export const areas = {
   },
   Villages: {
     title: 'Village life.',
-    summary: 'Villagers find work, trade and restock. Raids run, with a few finishing touches missing.',
+    summary: 'Villagers find work, trade and restock. Raids run from the first horn to the hero’s gifts.',
     features: [
       ['Job sites', 'Works', 'Villagers claim beds and workstations.'],
       ['Trading', 'Works', 'Villagers restock offers at their job sites.'],
-      ['Raids', 'Partial', 'Bad Omen starts a raid with vanilla’s waves and boss bar. Hero gifts, raider celebrations and villagers ringing the bell or hiding are missing.'],
+      ['Raids', 'Works', 'Bad Omen starts a raid with vanilla’s waves and boss bar. Villagers ring the bell and hide, and winning earns cheaper trades and gifts.'],
       ['Iron golems', 'Works', 'Villagers summon defenders. You can build your own too.'],
       ['Village visitors', 'Works', 'Wandering traders visit with their llamas. Zombie villagers spawn and can be cured.'],
     ],
@@ -72,9 +72,9 @@ export const areas = {
     features: [
       ['Fabric mods', 'Experimental', 'JoinLeaveMessages, Simple Warp TPA Home Back and RightClickHarvest with JamLib ran together, unmodified.', '/status/gaps/#fabric'],
       ['Fabric content mods', 'Missing', 'Farmer’s Delight and Carpet can’t run yet. Resource reloading and arbitrary Java reflection are unsupported.'],
-      ['Rust mods', 'Partial', 'Compiled mods can hook into player block breaks.', '/extensions/'],
-      ['WebAssembly plugins', 'Partial', 'Hot reload, chat and registered commands work. Wider gameplay hooks are in development.', '/extensions/'],
-      ['Data packs', 'Partial', 'Edit tags, recipes, advancements and functions, then run /reload. Packs can’t add blocks, items or entities. World generation changes can prevent startup.'],
+      ['Rust mods', 'Partial', 'Compiled mods can hook into player block breaks and send client updates.', '/extensions/'],
+      ['WebAssembly plugins', 'Partial', 'Hot reload, chat, registered commands and client updates work. Wider gameplay hooks are in development.', '/extensions/'],
+      ['Data packs', 'Partial', 'Edit tags, recipes, advancements, functions, loot tables, predicates and item modifiers, then run /reload. Enchantments, trades, biomes and dimensions load at startup. Packs can’t add blocks, items or entities, and some world generation changes prevent startup.'],
     ],
   },
   'Browser demo': {

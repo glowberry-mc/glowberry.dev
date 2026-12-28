@@ -16,7 +16,6 @@ import Status from '../../components/Status.astro'
   <section id="end">
     <h2>The End</h2>
     <div>
-      <p>Jigsaw blocks don’t generate anything in the End yet. <code>/place</code> only accepts End structures there.</p>
       <p class="warning">Older Glowberry builds could save End chunks as void, and those stay empty. If one of them opened the exit portal, the dragon counts as defeated. Four End crystals can summon another, but it won’t leave an egg.</p>
       <p><a href="https://github.com/Glowberry-MC/glowberry/blob/main/docs/running.md#world-types">Start the End afresh ↗</a></p>
     </div>
@@ -24,8 +23,8 @@ import Status from '../../components/Status.astro'
   <section>
     <h2>Survival and mobs</h2>
     <div>
-      <p>Raids lack gifts for the hero, raider celebrations and villagers ringing the bell or hiding. Witches don’t heal other raiders.</p>
-      <p>Unsupported entities and their passengers stay in the world files for vanilla to load.</p>
+      <p>Every vanilla mob is in the game. Some still differ in small ways, such as how closely a dolphin follows a reversing boat. The <a href="https://github.com/Glowberry-MC/glowberry/issues?q=is%3Aissue+is%3Aopen+label%3Aparity">open parity issues</a> list what we know about.</p>
+      <p>Entities Glowberry can’t read stay in the world files for vanilla to load.</p>
     </div>
   </section>
   <section id="fabric">
@@ -40,8 +39,9 @@ import Status from '../../components/Status.astro'
   <section>
     <h2>Data packs and plugins</h2>
     <div>
-      <p>Data packs cannot add blocks, items or entities. Changes to world generation, dimensions, vanilla structure templates and certain tags or filters can prevent startup. <code>/reload</code> picks up changes to tags, recipes, advancements and functions. Loot tables and predicates from packs are unsupported.</p>
-      <p>The Rust mod API currently exposes a block break hook. WebAssembly plugins handle chat and registered commands. Wider gameplay hooks are still in development.</p>
+      <p>Data packs cannot add blocks, items or entities. <code>/reload</code> picks up changes to tags, recipes, advancements, functions, loot tables, predicates and item modifiers. Trades, enchantments, biomes, dimensions and other registry entries need a restart.</p>
+      <p>Packs can change part of world generation. A change Glowberry can’t apply stops startup and names the file, including any replacement for a vanilla structure template. Vanilla’s trade rebalance and redstone experiments packs aren’t supported. <a href="https://github.com/Glowberry-MC/glowberry/blob/main/docs/extensibility.md#data-packs">Check what a pack can change ↗</a></p>
+      <p>Rust mods can hook into block breaks and send client updates such as resource packs. WebAssembly plugins handle chat, registered commands and client updates. Wider gameplay hooks are still in development.</p>
     </div>
   </section>
   <section>

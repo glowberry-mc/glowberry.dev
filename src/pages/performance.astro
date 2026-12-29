@@ -61,7 +61,7 @@ import {fabric, memory, method} from '../site/benchmarks'
         <a class="more" href={method}>Full figures · 28 Dec 2026 ↗</a>
       </div>
       <div>
-        <p>These are rounded averages of three runs on Linux. Each run started a fresh flat world with structures off and a view distance of 10. The player is a bot in creative that stays still. We read each server's resident memory once chunks had stopped arriving and another 45 seconds had passed. The <a href="/demo/">browser demo</a> reports the Rust heap separately.</p>
+        <p>These are rounded averages on Linux, from five runs of plain Glowberry and three of every other server. Each run started a fresh flat world with structures off and a view distance of 10. The player is a bot in creative that stays still. We read each server's resident memory once chunks had stopped arriving and another 45 seconds had passed. The <a href="/demo/">browser demo</a> reports the Rust heap separately.</p>
         <p>Generate the 26.4 data in a Glowberry checkout. This command measures each server at idle and again with one bot.</p>
         <pre>cargo xtask ram --level flat --bots 0,1</pre>
         <p>Results vary by build and machine. Vanilla still does more work per chunk.</p>

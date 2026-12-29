@@ -40,7 +40,7 @@ import Status from '../../components/Status.astro'
     <h2>Data packs and plugins</h2>
     <div>
       <p>Data packs cannot add blocks, items or entities. <code>/reload</code> picks up changes to tags, recipes, advancements, functions, loot tables, predicates and item modifiers. Trades, enchantments, biomes, dimensions and other registry entries need a restart.</p>
-      <p>Packs can change part of world generation. A change Glowberry can’t apply stops startup and names the file, including any replacement for a vanilla structure template. Vanilla’s redstone experiments pack isn’t supported. <a href="https://github.com/Glowberry-MC/glowberry/blob/main/docs/extensibility.md#data-packs">Check what a pack can change ↗</a></p>
+      <p>Packs can change part of world generation. A change Glowberry can’t apply stops startup and names the file, including any replacement for a vanilla structure template. Turn on vanilla’s experimental packs when you create a world, as <code>/datapack</code> can’t switch them later. <a href="https://github.com/Glowberry-MC/glowberry/blob/main/docs/extensibility.md#data-packs">Check what a pack can change ↗</a></p>
       <p>Rust mods can hook into block breaks and send client updates such as resource packs. WebAssembly plugins handle chat, registered commands and client updates. Wider gameplay hooks are still in development.</p>
     </div>
   </section>

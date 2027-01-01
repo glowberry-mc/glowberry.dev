@@ -16,9 +16,10 @@ export const memory = {
 
 // Median seconds over 12 runs of the same world. `join` is from launch until a
 // player can join, `view` is from then until their view is full.
+// `restart` was measured on a later build than `fresh`.
 export const startup = {
   fresh: { join: { glowberry: .24, vanilla: 7.08 }, view: { glowberry: .9, vanilla: 5.24 } },
-  restart: { join: { glowberry: .19, vanilla: 5.4 }, view: { glowberry: 1.3, vanilla: 1.02 } },
+  restart: { join: { glowberry: .19, vanilla: 5.44 }, view: { glowberry: .85, vanilla: 1.03 } },
 } as const
 
 // An older run with five bots on a flat world, on a different machine. Don't chart it with the figures above.

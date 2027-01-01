@@ -40,7 +40,7 @@ const command = 'systemd-run --user --scope --quiet --collect -p MemoryMax=14G -
         ))}
         <div class="scale">{[0,2,4,6,8].map(s => <samp>{s} s</samp>)}</div>
         <p>The player’s view then filled in {seconds(fresh.view.glowberry)}, against {seconds(fresh.view.vanilla)} on vanilla.</p>
-        <p>After a restart, a player could join in {seconds(restart.join.glowberry)}, against {seconds(restart.join.vanilla)}. Vanilla filled the view faster that time, in {seconds(restart.view.vanilla)} to our {seconds(restart.view.glowberry)}.</p>
+        <p>After a restart, a player could join in {seconds(restart.join.glowberry)}, against {seconds(restart.join.vanilla)}. Their view then filled in {seconds(restart.view.glowberry)}, against {seconds(restart.view.vanilla)}.</p>
         <a class="more" href={sources.startup}>How we timed it ↗</a>
       </div>
     </section>

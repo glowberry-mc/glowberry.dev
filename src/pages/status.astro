@@ -61,7 +61,7 @@ const statuses = new Set(groups.flatMap(([,group]) => group.features.map(([,stat
           <h3>{name}</h3>
           <div>
             {description}
-            {name==='Fabric mods' && <p>Join and leave messages, all 15 commands, saved homes and harvesting matched Fabric in our tests. With five stationary players, they added about {fabric.glowberry - fabric.plain} MiB of RAM. Each new set of mods needs a one-off build with Java 25 and GraalVM. Only install trusted jars in <code>mods/</code>. Glowberry reports unsupported calls at startup. <a href="/performance/#fabric">Compare with stock Fabric →</a></p>}
+            {name==='Fabric mods' && <p>Join and leave messages, all 15 commands, saved homes and harvesting matched Fabric in our tests. With five stationary players on a flat world, they added about {fabric.glowberry - fabric.plain} MiB of RAM. Each new set of mods needs a one-off build with Java 25 and GraalVM. Only install trusted jars in <code>mods/</code>. Glowberry reports unsupported calls at startup. <a href="/performance/#fabric">Compare with stock Fabric →</a></p>}
             {link && <a href={link}>{name==='Fabric mods'?'Check Fabric limitations':name==='Browser demo'?'Try the demo':link.startsWith('/parity')?'See the tests':link.startsWith('/status/gaps')?'Check your world first':'Explore the examples'} →</a>}
           </div>
           <samp>{status}</samp>

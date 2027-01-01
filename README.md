@@ -4,7 +4,7 @@
 
 The website for [Glowberry](https://github.com/glowberry-mc/glowberry), a Minecraft Java Edition 26.4 server written in Rust. You can [run the server in your browser](https://glowberry.dev/demo/), generate a world and try commands from the console.
 
-- **[Low RAM](https://glowberry.dev/performance/).** Compare memory use and startup time with vanilla on a flat world, then run the same benchmark locally.
+- **[Low RAM](https://glowberry.dev/performance/).** Compare memory use and startup time with vanilla on a normal world, then run the same benchmark locally.
 - **[Vanilla parity](https://glowberry.dev/parity/).** Compare nine chunks block for block, move a light around a courtyard and step through a redstone circuit one tick at a time.
 - **[What works](https://glowberry.dev/status/).** Look up a block, feature or mod and check the [known gaps](https://glowberry.dev/status/gaps/) before bringing a copy of your world.
 

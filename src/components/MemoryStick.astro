@@ -1,5 +1,5 @@
 ---
-import {memory} from '../site/benchmarks'
+import {memory, mib} from '../site/benchmarks'
 interface Props { workload: keyof typeof memory }
 const { workload } = Astro.props
 const { label, glowberry, vanilla } = memory[workload]
@@ -7,14 +7,16 @@ function cells(count: number) {
   return Array.from({length:count}, (_,i) => `M${i%16*6} ${Math.floor(i/16)*6}h4.8v4.8h-4.8Z`).join('')
 }
 const chip = cells(128)
+// Both sticks get enough chips for the largest figure, so they share a scale.
+const chips = Math.ceil(Math.max(...Object.values(memory).map(({vanilla}) => vanilla)) / 128)
 ---
 <figure id={workload}>
   <div class="legend">
     <h3>{label}</h3>
-    <samp>Glowberry {glowberry} MiB</samp><samp>Vanilla {vanilla} MiB</samp>
+    <samp>Glowberry {mib(glowberry)}</samp><samp>Vanilla {mib(vanilla)}</samp>
   </div>
-  <div class="board">
-    {Array.from({length:8}, (_,i) => {
+  <div class="board" style={`--chips:${chips}`}>
+    {Array.from({length:chips}, (_,i) => {
       const used = (amount: number) => Math.max(0, Math.min(128, amount - i * 128))
       const details = `Chip ${i+1} · Glowberry ${used(glowberry)} MiB · Vanilla ${used(vanilla)} MiB`
       return <button aria-label={details} data-detail={details}>
@@ -38,7 +40,7 @@ const chip = cells(128)
   .legend samp:first-of-type{color:var(--a)}
   .legend samp:before{content:'';display:inline-block;background:#81818b;width:.7em;height:.7em;margin-right:.6em}
   .legend samp:first-of-type:before{background:var(--a)}
-  .board{display:grid;position:relative;grid-template-columns:repeat(8,1fr);gap:.36%;padding:1.1% 1.7%;background:#191a1f;border:1px solid #484850;margin-bottom:1.4%}
+  .board{display:grid;position:relative;grid-template-columns:repeat(var(--chips),1fr);gap:.36%;padding:1.1% 1.7%;background:#191a1f;border:1px solid #484850;margin-bottom:1.4%}
   .board:after{content:'';position:absolute;top:100%;height:14%;inset-inline:1.7%;background:repeating-linear-gradient(90deg,#a07942 0 .48%,transparent .48% .7%);mask-image:linear-gradient(90deg,#000 45%,transparent 45% 47%,#000 47%)}
   button{background:#0b0b0e;border:1px solid #41404a}
   svg{display:block;width:100%}

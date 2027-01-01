@@ -1,10 +1,13 @@
+import {startup} from './benchmarks'
+
+const {join} = startup.fresh
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const tracks = document.querySelectorAll<HTMLElement>('#timings .track i')
 document.querySelector('#play')?.addEventListener('click', () => {
   if (reduced.matches) return
   tracks.forEach((track, i) => {
     track.getAnimations().forEach(animation => animation.cancel())
-    track.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}], i ? 10000 : 100)
+    track.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}], (i ? join.vanilla : join.glowberry) * 1000)
   })
 })
 

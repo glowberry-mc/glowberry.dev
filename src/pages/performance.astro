@@ -2,53 +2,60 @@
 import Site from '../components/Site.astro'
 import Excavation from '../components/Excavation.astro'
 import MemoryStick from '../components/MemoryStick.astro'
-import {fabric, memory, method} from '../site/benchmarks'
+import {fabric, memory, mib, seconds, sources, startup} from '../site/benchmarks'
+const {player, idle} = memory
+const {fresh, restart} = startup
+const command = 'systemd-run --user --scope --quiet --collect -p MemoryMax=14G -p MemorySwapMax=0 -p CPUQuota=1200% cargo xtask ram --level normal --seed 42 --structures --bots 0,1,5 --runs 5'
 ---
-<Site title="Minecraft server benchmarks · Glowberry vs vanilla" description="Compare native server memory and startup times on a flat world in Glowberry and vanilla Java Edition 26.4.">
+<Site title="Minecraft server benchmarks · Glowberry vs vanilla" description="Compare native server memory and startup times on a normal world in Glowberry and vanilla Java Edition 26.4.">
   <div class="guide">
     <header>
       <div>
         <small>Native server　/　Java Edition 26.4</small>
         <h1>Measured in<br/>megabytes.</h1>
-        <p>On a flat world with one player, Glowberry used about {memory.player.glowberry} MiB of RAM. Vanilla used {memory.player.vanilla} MiB.</p>
+        <p>On a normal world with one player, Glowberry used about {mib(player.glowberry)} of RAM. Vanilla used {mib(player.vanilla)}.</p>
       </div>
       <div class="art chunk-grid"><Excavation/></div>
     </header>
     <section class="ram">
-      <h2>One GiB of RAM.</h2>
-      <p>Each square represents 1 MiB. Both servers count from the first square. Select a chip to see how much each used.</p>
+      <h2>Past one GiB.</h2>
+      <p>Each square represents 1 MiB and eight chips make 1 GiB. Both servers count from the first square. Select a chip to see how much each used.</p>
       <MemoryStick workload="player"/>
       <MemoryStick workload="idle"/>
+      <p class="capped">Vanilla ran with Java’s default settings here. With the smallest heap that passed our tests, it used {mib(player.capped)} with one player and {mib(idle.capped)} at idle.</p>
     </section>
     <section>
       <div>
         <small>Startup</small>
         <h2>Ready for players.</h2>
-        <p>Time from starting the server to accepting connections.</p>
+        <p>Time from launch until a player can join a new world.</p>
         <button class="more" id="play">Replay timings ↻</button>
       </div>
       <div id="timings">
         {['Glowberry','Vanilla'].map((name,i) => (
           <div class="timing">
-            <div>{name}<samp>{i ? 'About 10 s' : 'Under 0.1 s'}</samp></div>
-            <div class="track"><i></i></div>
+            <div>{name}<samp>{seconds(i ? fresh.join.vanilla : fresh.join.glowberry)}</samp></div>
+            <div class="track"><i style={`width:${(i ? fresh.join.vanilla : fresh.join.glowberry) / 8 * 100}%`}></i></div>
           </div>
         ))}
-        <div class="scale">{[0,2,4,6,8,10].map(s => <samp>{s} s</samp>)}</div>
+        <div class="scale">{[0,2,4,6,8].map(s => <samp>{s} s</samp>)}</div>
+        <p>The player’s view then filled in {seconds(fresh.view.glowberry)}, against {seconds(fresh.view.vanilla)} on vanilla.</p>
+        <p>After a restart, a player could join in {seconds(restart.join.glowberry)}, against {seconds(restart.join.vanilla)}. Vanilla filled the view faster that time, in {seconds(restart.view.vanilla)} to our {seconds(restart.view.glowberry)}.</p>
+        <a class="more" href={sources.startup}>How we timed it ↗</a>
       </div>
     </section>
     <section id="fabric">
       <div>
         <small>Fabric mods</small>
         <h2>Same mods, less RAM.</h2>
-        <p>Server RAM with five stationary players and three Fabric mods plus JamLib.</p>
-        <a class="more" href={method}>Figures and method ↗</a>
+        <p>Server RAM with five stationary players and three Fabric mods plus JamLib. This is an older test on a flat world and a different machine, so don’t compare it with the figures above.</p>
+        <a class="more" href={sources.fabric}>Figures and method ↗</a>
       </div>
       <div>
-        {([['Glowberry',fabric.glowberry],['Fabric, smallest heap that passed',fabric.capped],['Fabric, default settings',fabric.defaults]] as const).map(([name,mib]) => (
+        {([['Glowberry',fabric.glowberry],['Fabric, smallest heap that passed',fabric.capped],['Fabric, default settings',fabric.defaults]] as const).map(([name,amount]) => (
           <div class="timing">
-            <div>{name}<samp>{mib.toLocaleString('en-GB')} MiB</samp></div>
-            <div class="track"><i style={`width:${mib / fabric.defaults * 100}%`}></i></div>
+            <div>{name}<samp>{mib(amount)}</samp></div>
+            <div class="track"><i style={`width:${amount / fabric.defaults * 100}%`}></i></div>
           </div>
         ))}
         <p>Only a handful of mods work on Glowberry so far. <a href="/status/#fabric">See which ones</a>. Each new set of mods needs a one-off build, which took about two minutes and 1.4 GB of RAM for this one.</p>
@@ -58,13 +65,13 @@ import {fabric, memory, method} from '../site/benchmarks'
       <div>
         <small>Method</small>
         <h2>Run it yourself.</h2>
-        <a class="more" href={method}>Full figures · 28 Dec 2026 ↗</a>
+        <a class="more" href={sources.memory}>Full figures · 1 Jan 2027 ↗</a>
       </div>
       <div>
-        <p>These are rounded averages on Linux, from five runs of plain Glowberry and three of every other server. Each run started a fresh flat world with structures off and a view distance of 10. The player is a bot in creative that stays still. We read each server's resident memory once chunks had stopped arriving and another 45 seconds had passed. The <a href="/demo/">browser demo</a> reports the Rust heap separately.</p>
-        <p>Generate the 26.4 data in a Glowberry checkout. This command measures each server at idle and again with one bot.</p>
-        <pre>cargo xtask ram --level flat --bots 0,1</pre>
-        <p>Results vary by build and machine. Vanilla still does more work per chunk.</p>
+        <p>The memory figures are rounded averages of five runs on Linux. Each run started a fresh normal world with seed 42, structures on and a view distance of 10. The player is a bot in creative that stays still on Peaceful. The startup times are medians of 12 runs on the same seed. We read each server's resident memory once chunks had stopped arriving and another 45 seconds had passed. The <a href="/demo/">browser demo</a> reports the Rust heap separately.</p>
+        <p>You’ll need Linux, Java 25 and a Glowberry checkout with the 26.4 data and <a href={sources.commands}>test bot</a> set up. This measures each server at idle, with one bot and with five. We gave the whole run 14 GiB of memory, no swap and the equivalent of 12 cores, because Java picks its defaults from what it can see.</p>
+        <pre>{command}</pre>
+        <p>Results vary by build and machine. Vanilla also kept more chunks loaded, 625 to our 473 with one player.</p>
         <a class="more" href="https://github.com/Glowberry-MC/glowberry/blob/main/xtask/src/ram.rs">Read the benchmark ↗</a>
       </div>
     </section>
@@ -78,6 +85,8 @@ import {fabric, memory, method} from '../site/benchmarks'
   .art:after{content:'';position:absolute;inset:0;background:url(/demo/texture.svg) center/cover;mask-image:radial-gradient(ellipse,#000 35%,transparent 72%);opacity:.37;mix-blend-mode:screen}
   .guide .ram{display:block;padding-bottom:3cqw}
   .ram p{max-width:55ch;margin-bottom:3cqw}
+  .ram .capped{margin:2cqw 0 0}
+  #timings p{margin:1.6cqw 0 0}
   pre{font:clamp(11px,1.15cqw,18px)/1.6 M;color:var(--a);white-space:pre-wrap}
   p a{color:white;text-decoration:underline;text-underline-offset:.18em}
   .timing>div:first-child,.scale{display:flex;justify-content:space-between;align-items:center}
@@ -87,7 +96,7 @@ import {fabric, memory, method} from '../site/benchmarks'
   .track{background:#19191e;margin:1cqw 0;height:clamp(14px,2cqw,24px);mask-image:repeating-linear-gradient(90deg,#000 0 .8%,transparent .8% 1%)}
   .track i{display:block;height:100%;background:#84848d;transform-origin:left}
   .timing:first-child .track{margin-bottom:2.2cqw}
-  .timing:first-child i{width:1%;background:var(--a)}
+  .timing:first-child i{background:var(--a)}
   @media(max-width:750px){
     .guide header{display:flex;flex-direction:column;align-items:flex-start;padding:8cqw 0 0}
     .art{width:100%;margin:5cqw 0 1cqw}

@@ -1,5 +1,5 @@
 ---
-import {memory} from '../site/benchmarks'
+import {memory, mib, seconds, startup} from '../site/benchmarks'
 import Site from '../components/Site.astro'
 import chunks from '../site/art/chunks.svg?raw'
 import caves from '../site/art/caves.svg?url'
@@ -22,14 +22,15 @@ const crates = Object.entries({
   terrain: 'Generates Overworld, Nether and End terrain.',
 })
 const {player, idle} = memory
+const {join} = startup.fresh
 
 // Memory bars share vanilla's one player figure as their scale. Startup has its own.
 const trials = [
   ...[player, idle].map(({label, glowberry, vanilla}) => ({
-    label, glowberry: glowberry + ' MiB', vanilla: vanilla + ' MiB',
+    label, glowberry: mib(glowberry), vanilla: mib(vanilla),
     widths: [glowberry / player.vanilla, vanilla / player.vanilla],
   })),
-  {label: 'Ready for players', glowberry: '<0.1 s', vanilla: '~10 s', widths: [.01, 1]},
+  {label: 'Ready for players, new world', glowberry: seconds(join.glowberry), vanilla: seconds(join.vanilla), widths: [join.glowberry / join.vanilla, 1]},
 ]
 
 // A ragged band of blocks, densest at the bottom. Hashing keeps every build identical.
@@ -50,7 +51,7 @@ for (let y = 0; y < density.length; y++) {
     <div class="intro">
       <div class="version"><i></i> Java Edition 26.4 <span>MIT<span> licence</span></span><a href="/status/">Early development →</a></div>
       <h1>Minecraft,<br/>in <span>megabytes.</span></h1>
-      <p>Glowberry is an open source Minecraft server written in Rust. It used {player.glowberry} MiB of RAM with <a href="/performance/">one player on a flat world</a>, against {player.vanilla} MiB for vanilla.</p>
+      <p>Glowberry is an open source Minecraft server written in Rust. It used {mib(player.glowberry)} of RAM with <a href="/performance/">one player on a normal world</a>, against {mib(player.vanilla)} for vanilla.</p>
       <div class="act">
         <a class="go" href="/demo/"><span aria-hidden="true">&gt;_</span> Run in browser</a>
         <a class="build" href="/start/">Build from source <b>→</b></a>
@@ -78,7 +79,7 @@ for (let y = 0; y < density.length; y++) {
     <div class="text">
       <small><b>[Y 40]</b> bench / native server</small>
       <h2>Room to spare.</h2>
-      <p>On a flat world with one player, Glowberry used about {player.glowberry} MiB of RAM. Vanilla used {player.vanilla} MiB. At idle they used {idle.glowberry} MiB and {idle.vanilla} MiB.</p>
+      <p>On a normal world with one player, Glowberry used about {mib(player.glowberry)} of RAM. Vanilla used {mib(player.vanilla)}. At idle they used {mib(idle.glowberry)} and {mib(idle.vanilla)}.</p>
       <a class="more" href="/performance/">Run the benchmark →</a>
     </div>
     <div class="bench">
